@@ -61,6 +61,7 @@ const { chromium } = require('playwright');
   await page.locator('.question[data-q="ch1-q2"] .option[data-index="3"]').click();
   await page.locator('.question[data-q="ch1-q3"] .option[data-index="1"]').click();
   await page.locator('.question[data-q="ch1-q4"] .option[data-index="3"]').click();
+  await page.locator('.question[data-q="ch1-q5"] .option[data-index="3"]').click();
   console.log('finish box before complete:', (await page.locator('#finishBox').textContent()).replace(/\s+/g, ' ').trim().slice(0, 40));
   await page.locator('[data-action="complete"]').click();
   await page.waitForTimeout(200);

@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
       const title = (await page.locator('.step-title').textContent()).trim();
       if (step === 3) {
         const q = await page.locator('.question').count();
-        if (q !== 4) errors.push(id + ' quiz count ' + q);
+        if (q !== 5) errors.push(id + ' quiz count ' + q);
       }
       const imgs = await page.locator('img').evaluateAll((list) => list.map((im) => ({ src: im.getAttribute('src'), ok: im.complete && im.naturalWidth > 0 })));
       imgs.forEach((im) => { if (!im.ok) { badImages++; errors.push('image failed ' + im.src); } });

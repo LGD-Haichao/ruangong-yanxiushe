@@ -7,7 +7,7 @@
 1. 知识点以课程课件为准，提交时写明章节、页码或原文，方便核对。
 2. 题目要有唯一正确答案。`answer` 使用从 0 开始的选项下标，`explain` 要说明为什么正确、其他选项错在哪里。
 3. 引用往年题时标注年份和题号，不要编造来源。没有核实清楚的题目先放进 issue 讨论。
-4. 每章小测固定 4 道。若要增加题量，需要同步修改 `data.js` 中的 `COURSE.meta`、首页 `app.js` 的计数与解锁文案、`index.html` 的描述、`EXAM.subtitle` 以及 `tests/complete_all.js` 的断言。
+4. 每章小测固定 5 道。若要增加题量，需要同步修改 `data.js` 中的 `COURSE.meta`、首页 `app.js` 的计数与解锁文案、`index.html` 的描述、`EXAM.subtitle` 以及 `tests/complete_all.js` 的断言。
 5. 通关类内容沿用现有的 4 步结构。可用块类型有 `lead`、`p`、`outcomes`、`terms`、`compare`、`list`、`callout` 和 `figure`。
 6. 结课重点页由 `data.js` 的 `SUMMARY` 驱动。调整课程总结的层级时，同步修改对应章节的 `exam` 文本，并保持 `SUMMARY` 与 `tests/complete_all.js` 的章节数断言一致。
 
@@ -31,7 +31,7 @@ npm install
 npm test
 ```
 
-测试使用本机 Chrome，要求 Node.js 18 以上、Python 3 和 Google Chrome。`npm test` 会检查 12 章路由、48 道章节小测、图鉴弹窗、章节完成、期末解锁与交卷，以及错题记录。
+测试使用本机 Chrome，要求 Node.js 18 以上、Python 3 和 Google Chrome。`npm test` 会检查 12 章路由、60 道章节小测、图鉴弹窗、章节完成、期末解锁与交卷，以及错题记录。
 
 ## 提交
 
