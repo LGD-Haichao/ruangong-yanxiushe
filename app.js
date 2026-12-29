@@ -258,7 +258,7 @@
           <div class="hero-meta">
             <span class="meta-chip"><strong>12</strong> 章主课</span>
             <span class="meta-chip"><strong>4</strong> 步学习法</span>
-            <span class="meta-chip"><strong>36</strong> 道章节小测</span>
+            <span class="meta-chip"><strong>48</strong> 道章节小测</span>
             <span class="meta-chip"><strong>15</strong> 道期末模拟</span>
             <a class="meta-chip" href="#/summary"><strong>结课</strong> 重点</a>
             <a class="meta-chip" href="LICENSE" target="_blank" rel="noopener"><strong>MIT</strong> 开源</a>
@@ -287,7 +287,7 @@
 
       <section class="section" id="modules">
         <div class="section-head">
-          <div><h2 class="section-title">课程模块</h2><p class="section-sub">每章都有目标、核心概念、案例方法、3 道过关题。当前推荐：${next ? esc(next.title) : '进入期末模拟'}。</p></div>
+          <div><h2 class="section-title">课程模块</h2><p class="section-sub">每章都有目标、核心概念、案例方法、4 道过关题。当前推荐：${next ? esc(next.title) : '进入期末模拟'}。</p></div>
           <span class="meta-chip"><strong>${done}</strong> / ${MODULES.length} 已点亮</span>
         </div>
         <div class="module-grid">${cards}</div>
@@ -300,7 +300,7 @@
             <div class="learn-steps">
               <div class="learn-step"><span class="num">1</span><h4>先问问题</h4><p>这一章解决什么？学到什么算会？先建立问题意识。</p></div>
               <div class="learn-step"><span class="num">2</span><h4>抓核心概念</h4><p>用关键词和对比表，把零散定义挂到一条逻辑线上。</p></div>
-              <div class="learn-step"><span class="num">3</span><h4>用案例过关</h4><p>读方法、看示例，再用 3 道题检查是否能迁移。</p></div>
+              <div class="learn-step"><span class="num">3</span><h4>用案例过关</h4><p>读方法、看示例，再用 4 道题检查是否能迁移。</p></div>
             </div>
           </div>
           <div class="course-note">
@@ -442,8 +442,10 @@
     const correct = quizRuntime.correct.size;
     const questions = qs.map((q) => {
       const options = q.options.map((o, i) => `<button class="option" type="button" data-question="${esc(q.id)}" data-index="${i}"><span class="letter">${String.fromCharCode(65 + i)}</span><span>${esc(o)}</span></button>`).join('');
+      const code = q.code ? `<pre class="question-code">${esc(q.code)}</pre>` : '';
       return `<div class="question" data-q="${esc(q.id)}">
         <p class="question-title">${esc(q.q)}${q.source ? ` <span class="source-tag">${esc(q.source)}</span>` : ''}</p>
+        ${code}
         <div class="options">${options}</div>
         <div class="explain">${esc(q.explain)}</div>
       </div>`;

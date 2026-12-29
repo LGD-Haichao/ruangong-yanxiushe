@@ -60,10 +60,18 @@ const { chromium } = require('playwright');
   await page.locator('.question[data-q="ch1-q1"] .option[data-index="2"]').click();
   await page.locator('.question[data-q="ch1-q2"] .option[data-index="3"]').click();
   await page.locator('.question[data-q="ch1-q3"] .option[data-index="1"]').click();
+  await page.locator('.question[data-q="ch1-q4"] .option[data-index="3"]').click();
   console.log('finish box before complete:', (await page.locator('#finishBox').textContent()).replace(/\s+/g, ' ').trim().slice(0, 40));
   await page.locator('[data-action="complete"]').click();
   await page.waitForTimeout(200);
   console.log('finish box after complete:', (await page.locator('#finishBox').textContent()).replace(/\s+/g, ' ').trim().slice(0, 40));
+
+  // 代码题的原题代码块
+  await page.goto(base + '#/lesson/ch6/3');
+  await page.waitForSelector('.quiz');
+  const codeBlocks = await page.locator('.question[data-q="ch6-q4"] .question-code').count();
+  console.log('code question blocks:', codeBlocks);
+  if (codeBlocks !== 1) throw new Error('code question is missing its code block');
 
   // 回到首页，检查进度
   await page.goto(base + '#/home');

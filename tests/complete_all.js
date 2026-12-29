@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
   const totalQuestions = quizzes.reduce((n, m) => n + m.quiz.length, 0);
   console.log('modules', quizzes.length, 'questions', totalQuestions);
   if (quizzes.length !== 12) throw new Error('expected 12 modules, got ' + quizzes.length);
-  if (totalQuestions !== 36) throw new Error('expected 36 quiz questions, got ' + totalQuestions);
+  if (totalQuestions !== 48) throw new Error('expected 48 quiz questions, got ' + totalQuestions);
   const coverage = await page.evaluate(() => ({
     examTotal: EXAM.questions.length,
     examChapters: new Set(EXAM.questions.map((q) => q.chapter)).size,
@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
   console.log('exam coverage:', JSON.stringify(coverage));
   if (coverage.examTotal !== 15) throw new Error('expected 15 exam questions, got ' + coverage.examTotal);
   if (coverage.examChapters !== 12) throw new Error('expected exam to cover 12 chapters, got ' + coverage.examChapters);
-  if (coverage.sourced !== 14) throw new Error('expected 14 sourced questions, got ' + coverage.sourced);
+  if (coverage.sourced !== 26) throw new Error('expected 26 sourced questions, got ' + coverage.sourced);
   if (coverage.summaryChapters !== 12) throw new Error('expected 12 summary chapters, got ' + coverage.summaryChapters);
   if (coverage.summaryExamTypes !== 3) throw new Error('expected 3 exam types, got ' + coverage.summaryExamTypes);
   if (!coverage.summaryCoversModules) throw new Error('summary page is missing a main-course chapter');
