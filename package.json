@@ -3,6 +3,11 @@
   "version": "1.1.0",
   "private": true,
   "description": "软工研习社：软件工程课程学习网站（纯静态）",
+  "homepage": "https://lgd-haichao.github.io/ruangong-yanxiushe/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LGD-Haichao/ruangong-yanxiushe.git"
+  },
   "license": "MIT",
   "engines": {
     "node": ">=18"

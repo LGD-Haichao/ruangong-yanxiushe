@@ -7,6 +7,9 @@
 
 一个用浏览器打开的软件工程复习网站，优先适配本机桌面端。站点按课程章节组织成 12 个主课模块，每章分四步推进，配合排序练习和过关小测；九种常用图集中放在图鉴里，期末模拟在全部章节完成后解锁。进度、错题和模考成绩保存在浏览器本地，运行时不需要后端服务。
 
+**在线访问**：<https://lgd-haichao.github.io/ruangong-yanxiushe/>  
+**源码仓库**：<https://github.com/LGD-Haichao/ruangong-yanxiushe>
+
 ![软工研习社首页](assets/preview-home.png)
 
 | 第9章 实现技术 | 图鉴 | 结课重点 |
@@ -79,7 +82,7 @@ npm test
 
 ## 部署到 GitHub Pages
 
-仓库包含 `.github/workflows/pages.yml`。推送到 GitHub 后，在仓库的 Settings → Pages 中把 Source 选为 GitHub Actions。`main` 或 `master` 分支每次更新都会触发工作流，把站点文件复制到 `_site` 并发布。
+本站已经由 GitHub Actions 发布在 <https://lgd-haichao.github.io/ruangong-yanxiushe/>。仓库包含 `.github/workflows/pages.yml`，以后推送到 `main` 或 `master` 会自动重新部署。Fork 或复制仓库后，在 Settings → Pages 把 Source 选为 GitHub Actions 即可发布自己的版本。
 
 工作流只复制运行网站所需的静态文件，测试脚本和依赖配置不会进入发布目录。hash 路由不依赖服务器重写规则，因此部署在 `https://<user>.github.io/<repo>/` 这类子路径下可以正常访问。
 
