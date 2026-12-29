@@ -1,0 +1,21 @@
+{
+  "name": "ruangong-yanxiushe",
+  "version": "1.1.0",
+  "private": true,
+  "description": "软工研习社：软件工程课程学习网站（纯静态）",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "serve": "python -m http.server 8123 --bind 127.0.0.1",
+    "test": "node tests/smoke.js && node tests/crawl.js && node tests/complete_all.js && node tests/exam_wrong.js",
+    "test:smoke": "node tests/smoke.js",
+    "test:crawl": "node tests/crawl.js",
+    "test:complete": "node tests/complete_all.js",
+    "test:exam": "node tests/exam_wrong.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

@@ -1,0 +1,49 @@
+const { chromium } = require('playwright');
+
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.goto('http://127.0.0.1:8123/#/home');
+  const quizzes = await page.evaluate(() => MODULES.map((m) => ({
+    id: m.id,
+    title: m.title,
+    num: m.num,
+    quiz: m.steps[3].quiz.map((q) => ({ id: q.id, answer: q.answer }))
+  })));
+  const totalQuestions = quizzes.reduce((n, m) => n + m.quiz.length, 0);
+  console.log('modules', quizzes.length, 'questions', totalQuestions);
+  if (quizzes.length !== 12) throw new Error('expected 12 modules, got ' + quizzes.length);
+  if (totalQuestions !== 36) throw new Error('expected 36 quiz questions, got ' + totalQuestions);
+  const coverage = await page.evaluate(() => ({
+    examTotal: EXAM.questions.length,
+    examChapters: new Set(EXAM.questions.map((q) => q.chapter)).size,
+    sourced: MODULES.flatMap((m) => m.steps[3].quiz).concat(EXAM.questions).filter((q) => q.source).length,
+    summaryChapters: SUMMARY.chapters.length,
+    summaryExamTypes: SUMMARY.examTypes.length,
+    summaryCoversModules: MODULES.every((m) => SUMMARY.chapters.some((c) => c.id === m.id))
+  }));
+  console.log('exam coverage:', JSON.stringify(coverage));
+  if (coverage.examTotal !== 15) throw new Error('expected 15 exam questions, got ' + coverage.examTotal);
+  if (coverage.examChapters !== 12) throw new Error('expected exam to cover 12 chapters, got ' + coverage.examChapters);
+  if (coverage.sourced !== 14) throw new Error('expected 14 sourced questions, got ' + coverage.sourced);
+  if (coverage.summaryChapters !== 12) throw new Error('expected 12 summary chapters, got ' + coverage.summaryChapters);
+  if (coverage.summaryExamTypes !== 3) throw new Error('expected 3 exam types, got ' + coverage.summaryExamTypes);
+  if (!coverage.summaryCoversModules) throw new Error('summary page is missing a main-course chapter');
+  for (const m of quizzes) {
+    await page.goto('http://127.0.0.1:8123/#/lesson/' + m.id + '/3');
+    await page.waitForSelector('.quiz');
+    for (const q of m.quiz) {
+      await page.locator('.question[data-q="' + q.id + '"] .option[data-index="' + q.answer + '"]').click();
+    }
+    await page.locator('[data-action="complete"]').click();
+    await page.waitForTimeout(80);
+  }
+  await page.goto('http://127.0.0.1:8123/#/home');
+  await page.waitForSelector('.home-hero');
+  console.log('top progress', (await page.locator('#topProgress').textContent()).replace(/\s+/g, ' ').trim());
+  console.log('hero href', await page.locator('.hero-actions a.btn').first().getAttribute('href'));
+  await page.goto('http://127.0.0.1:8123/#/exam');
+  await page.waitForSelector('.exam-questions');
+  console.log('exam unlocked', await page.locator('.exam-questions').count());
+  await browser.close();
+})();

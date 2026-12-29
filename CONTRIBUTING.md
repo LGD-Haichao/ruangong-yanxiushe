@@ -1,0 +1,40 @@
+﻿# 参与贡献
+
+欢迎修正内容错误、补充解释、改进样式或修复脚本问题。提交前先搜索已有 issue，避免重复；一次 pull request 只处理一个主题。
+
+## 内容修改
+
+1. 知识点以课程课件为准，提交时写明章节、页码或原文，方便核对。
+2. 题目要有唯一正确答案。`answer` 使用从 0 开始的选项下标，`explain` 要说明为什么正确、其他选项错在哪里。
+3. 引用往年题时标注年份和题号，不要编造来源。没有核实清楚的题目先放进 issue 讨论。
+4. 每章小测固定 3 道。若要增加题量，需要同步修改 `data.js` 中的 `COURSE.meta`、首页 `app.js` 的计数与解锁文案、`index.html` 的描述、`EXAM.subtitle` 以及 `tests/complete_all.js` 的断言。
+5. 通关类内容沿用现有的 4 步结构。可用块类型有 `lead`、`p`、`outcomes`、`terms`、`compare`、`list`、`callout` 和 `figure`。
+6. 结课重点页由 `data.js` 的 `SUMMARY` 驱动。调整课程总结的层级时，同步修改对应章节的 `exam` 文本，并保持 `SUMMARY` 与 `tests/complete_all.js` 的章节数断言一致。
+
+## 样式与脚本
+
+站点用纯 HTML、CSS 和 JavaScript 实现，没有构建步骤。改动时保持以下约定：
+
+- 资源路径使用相对路径，保证 GitHub Pages 子路径下也能访问。
+- 渲染数据时继续调用 `esc()`，避免把未转义文本写进 `innerHTML`。
+- 页面优先适配桌面浏览器，窄屏只保留基本可用布局。
+- 不引入来源不明的图片、字体和第三方脚本。确需引入时，在 `NOTICE.md` 写明许可证。
+- 主蓝使用克莱因蓝 `#002fa7`，浅蓝使用 `#ebeef8`，两者定义在 `styles.css` 的 `--blue` 和 `--blue-soft` 变量里；示意图和讲义也按这套颜色维护。
+- Markdown 文档保存为带 BOM 的 UTF-8。本地 `python -m http.server` 返回 `.md` 时不带 charset，缺少 BOM 会让 Edge 按 GBK 解码。
+
+## 测试
+
+先启动本地服务，再执行：
+
+```powershell
+npm install
+npm test
+```
+
+测试使用本机 Chrome，要求 Node.js 18 以上、Python 3 和 Google Chrome。`npm test` 会检查 12 章路由、36 道章节小测、图鉴弹窗、章节完成、期末解锁与交卷，以及错题记录。
+
+## 提交
+
+提交信息写清楚改了什么，例如“补充第9章 MDA 练习题”或“修正第12章 CPI 的解释”。涉及题目替换时，在描述中给出原题号和新题来源。
+
+代码贡献按 MIT License 授权。课程内容、往年题和第三方素材不因此改变原有版权归属。

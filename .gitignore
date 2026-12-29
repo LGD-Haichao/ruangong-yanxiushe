@@ -1,0 +1,10 @@
+node_modules/
+test-results/
+playwright-report/
+_preview*.png
+_mobile*.png
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
