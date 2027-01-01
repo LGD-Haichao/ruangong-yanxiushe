@@ -125,14 +125,28 @@ const { chromium } = require('playwright');
   await page.waitForTimeout(150);
   console.log('modal hidden:', await page.locator('#modal').getAttribute('hidden') !== null);
 
-  // 知识地图仍用 WebP，放大时保留宽高和 eager 加载
+  // 知识地图也以内联 SVG 渲染，不请求位图
   await page.goto(base + '#/lesson/ch1/0');
-  await page.waitForSelector('.figure-card img');
-  await page.locator('.figure-card img').first().click();
-  await page.waitForSelector('.modal-dialog .modal-image');
-  const modalImage = await page.locator('.modal-dialog .modal-image').evaluate((im) => ({ width: im.getAttribute('width'), height: im.getAttribute('height'), loading: im.getAttribute('loading') }));
-  if (!modalImage.width || !modalImage.height) throw new Error('zoomed image must declare width and height');
-  if (modalImage.loading !== 'eager') throw new Error('zoomed image must load eagerly');
+  await page.waitForSelector('.figure-diagram svg');
+  const mapInfo = await page.locator('.figure-card').first().evaluate((card) => {
+    const svg = card.querySelector('.figure-diagram svg');
+    return {
+      texts: svg.querySelectorAll('text').length,
+      embedded: svg.querySelectorAll('image').length,
+      hasImg: !!card.querySelector('img'),
+      title: svg.textContent.includes('软件工程概述')
+    };
+  });
+  console.log('knowledge map inline:', JSON.stringify(mapInfo));
+  if (mapInfo.hasImg) throw new Error('knowledge map should render inline SVG, not an image');
+  if (mapInfo.texts < 20 || mapInfo.embedded !== 0 || !mapInfo.title) throw new Error('knowledge map SVG is malformed');
+  await page.locator('.figure-diagram').first().click();
+  await page.waitForSelector('.modal-dialog .modal-diagram svg');
+  const zoomedMap = await page.locator('.modal-dialog .modal-diagram svg').evaluate((svg) => ({
+    texts: svg.querySelectorAll('text').length,
+    embedded: svg.querySelectorAll('image').length
+  }));
+  if (zoomedMap.texts < 20 || zoomedMap.embedded !== 0) throw new Error('zoomed knowledge map is malformed');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
 

@@ -55,6 +55,7 @@ const { chromium } = require('playwright');
       console.log(id, step, title, 'imgs', imgs.length);
     }
   }
+  if (inlineDiagrams !== 22) errors.push('inline lesson diagram count ' + inlineDiagrams);
   await page.goto('http://127.0.0.1:8123/#/atlas');
   await page.waitForSelector('.atlas-card');
   console.log('atlas cards', await page.locator('.atlas-card').count());

@@ -10,7 +10,7 @@
 4. 每章小测固定 5 道。若要增加题量，需要同步修改 `data.js` 中的 `COURSE.meta`、首页 `app.js` 的计数与解锁文案、`index.html` 的描述、`EXAM.subtitle` 以及 `tests/complete_all.js` 的断言。
 5. 通关类内容沿用现有的 4 步结构。可用块类型有 `lead`、`p`、`outcomes`、`terms`、`compare`、`list`、`callout`、`heading` 和 `figure`。`heading` 用来切分长内容，同一层有两个以上标题时会自动生成本步目录。
 6. 结课重点页由 `data.js` 的 `SUMMARY` 驱动。调整课程总结的层级时，同步修改对应章节的 `exam` 文本，并保持 `SUMMARY` 与 `tests/complete_all.js` 的章节数断言一致。
-7. 九种标准图以保留 `<text>` 节点的内联 SVG 存在 `diagrams.js` 中，章节讲解和图鉴直接渲染，不再请求图片；对应的 WebP 保留为回退。修改这些图时保留 `__INSTANCE__` 前缀的 ID，避免同一页多个实例冲突。其余章节讲解图用 `figure` 块插入，以无损 WebP 保存在 `assets/img/`，并写清 `caption` 和 `alt`。新增或替换图片后，要把像素尺寸写进 `data.js` 的 `IMAGE_SIZES`；页面会据此输出 `width` 和 `height`，章节讲解图固定使用 `loading="eager"` 和 `fetchpriority="high"`。图示内容以课件为准，配色沿用主蓝和浅蓝；改动图片后要跑一遍 `node tests/crawl.js`。
+7. 22 张章节示意图（九种标准图和 13 张知识地图）以保留 `<text>` 节点的内联 SVG 存在 `diagrams.js` 中，章节讲解和图鉴直接渲染，不再请求这些图片；对应的 WebP 保留为回退。九种标准图由绘图源码生成，知识地图按原图重画；带内部 ID 的 SVG 使用 `__INSTANCE__` 前缀，避免同一页多个实例冲突。新增或替换 SVG 时同步更新 `data.js` 的 `IMAGE_SIZES` 回退图尺寸，并跑 `node tests/crawl.js`。其他位图插图用 `figure` 块插入，写清 `caption` 和 `alt`，章节里固定使用 `loading="eager"` 和 `fetchpriority="high"`。图示内容以课件为准，配色沿用主蓝和浅蓝。
 8. 考研真题按章数据放在 `papers.js`。每道单选题记录 `year`、`no`、`chapters`、`level`、`topic`、`q`、`options`、`answer`、`explain`；综合题记录 `q` 和 `approach`。`level` 用 `master`、`familiar`、`know` 或 `extra`。题号和答案尽量对照原卷与公开答案卷整理；口径有差异时写进 `note`，不要只改答案。
 
 ## 样式与脚本

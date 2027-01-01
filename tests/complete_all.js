@@ -102,8 +102,8 @@ const fs = require('fs');
     };
   });
   console.log('diagram coverage:', JSON.stringify(diagramCoverage));
-  if (diagramCoverage.entries !== 9) throw new Error('expected 9 inline SVG diagrams, got ' + diagramCoverage.entries);
-  if (diagramCoverage.referenced !== 9) throw new Error('expected 9 referenced inline SVG diagrams, got ' + diagramCoverage.referenced);
+  if (diagramCoverage.entries !== 22) throw new Error('expected 22 inline SVG diagrams, got ' + diagramCoverage.entries);
+  if (diagramCoverage.referenced !== 22) throw new Error('expected 22 referenced inline SVG diagrams, got ' + diagramCoverage.referenced);
   if (diagramCoverage.issues.length) throw new Error('inline diagram issues: ' + diagramCoverage.issues.join('; '));
   for (const m of quizzes) {
     await page.goto('http://127.0.0.1:8123/#/lesson/' + m.id + '/3');

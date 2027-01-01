@@ -1502,6 +1502,10 @@ body[data-route="summary"] .reading-progress {
   font-family: SimHei, "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
 }
 
+.diagram-svg.map-svg {
+  font-family: var(--sans);
+}
+
 .figure-diagram {
   cursor: zoom-in;
   transition: filter 0.2s ease;
