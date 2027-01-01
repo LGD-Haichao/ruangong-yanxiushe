@@ -10,6 +10,7 @@
 4. 每章小测固定 5 道。若要增加题量，需要同步修改 `data.js` 中的 `COURSE.meta`、首页 `app.js` 的计数与解锁文案、`index.html` 的描述、`EXAM.subtitle` 以及 `tests/complete_all.js` 的断言。
 5. 通关类内容沿用现有的 4 步结构。可用块类型有 `lead`、`p`、`outcomes`、`terms`、`compare`、`list`、`callout` 和 `figure`。
 6. 结课重点页由 `data.js` 的 `SUMMARY` 驱动。调整课程总结的层级时，同步修改对应章节的 `exam` 文本，并保持 `SUMMARY` 与 `tests/complete_all.js` 的章节数断言一致。
+7. 章节讲解用 `figure` 块插入图片，图片放在 `assets/img/`，并写清 `caption` 和 `alt`。图示内容以课件为准，配色沿用主蓝和浅蓝；新增图片后要跑一遍 `node tests/crawl.js`，确认图片能加载。
 
 ## 样式与脚本
 

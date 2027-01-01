@@ -250,7 +250,7 @@
         <div class="hero-copy">
           <div class="eyebrow">软件工程 · 从需求到交付</div>
           <h1 class="hero-title"><span class="line">把整门软件工程，</span><span class="line">学成<em>一条线</em>。</span></h1>
-          <p class="hero-sub">从软件危机到项目交付，12 章按“这一关 → 核心 → 应用 → 过关”推进。每章都补上 AI 时代的用法和考试提示；九种常用图单独放进图鉴，随时查、随时画。</p>
+            <p class="hero-sub">从软件危机到项目交付，12 章按“这一关 → 核心 → 应用 → 过关”推进。每章讲解更细，配有步骤、例子和图示，并标出 AI 时代的用法和考试提示；九种常用图单独放进图鉴，随时查、随时画。</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="${heroHref}">${allCompleted() ? '进入期末模拟' : '继续学习'} <span aria-hidden="true">→</span></a>
             <button class="btn btn-ghost" type="button" data-scroll-target="modules">看课程地图</button>
