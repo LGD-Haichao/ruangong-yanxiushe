@@ -1498,6 +1498,25 @@ body[data-route="summary"] .reading-progress {
   filter: brightness(1.02);
 }
 
+.diagram-svg {
+  font-family: SimHei, "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+}
+
+.figure-diagram {
+  cursor: zoom-in;
+  transition: filter 0.2s ease;
+}
+
+.figure-diagram:hover {
+  filter: brightness(1.02);
+}
+
+.figure-diagram .diagram-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .figure-caption {
   display: flex;
   align-items: center;
@@ -1942,10 +1961,16 @@ body[data-route="summary"] .reading-progress {
   display: block;
 }
 
+.atlas-thumb .diagram-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .atlas-group {
-  position: absolute;
-  left: 10px;
-  top: 10px;
+  display: inline-flex;
+  align-self: flex-start;
+  margin-bottom: 5px;
   padding: 2px 8px;
   border-radius: 999px;
   background: rgba(255, 253, 248, 0.92);
@@ -2265,6 +2290,19 @@ body[data-route="summary"] .reading-progress {
   height: auto;
   border-radius: 14px;
   border: 1px solid var(--line);
+}
+
+.modal-diagram {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.modal-diagram .diagram-svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .modal-title {

@@ -97,20 +97,58 @@ const { chromium } = require('playwright');
   await page.waitForSelector('.home-hero');
   console.log('top progress:', (await page.locator('#topProgress').textContent()).replace(/\s+/g, ' ').trim());
 
-  // 图鉴弹窗
+  // 图鉴弹窗：九种标准图直接内联 SVG，不请求缩略图
   await page.goto(base + '#/atlas');
   await page.waitForSelector('.atlas-card');
-  const atlasImages = await page.locator('img').evaluateAll((list) => list.map((im) => ({ width: im.getAttribute('width'), height: im.getAttribute('height') })));
-  if (atlasImages.length < 9 || atlasImages.some((im) => !im.width || !im.height)) throw new Error('atlas images must declare width and height');
+  const atlasDiagrams = await page.locator('.atlas-thumb .diagram-svg').count();
+  const atlasRaster = await page.locator('.atlas-thumb img').count();
+  const atlasTextNodes = await page.locator('.atlas-thumb .diagram-svg text').count();
+  console.log('atlas inline diagrams:', atlasDiagrams, 'raster images:', atlasRaster, 'text nodes:', atlasTextNodes);
+  if (atlasDiagrams !== 9) throw new Error('expected 9 inline atlas diagrams, got ' + atlasDiagrams);
+  if (atlasRaster !== 0) throw new Error('atlas thumbnails should not request raster images');
+  if (atlasTextNodes < 100) throw new Error('atlas SVG diagrams lost their text nodes');
   await page.locator('.atlas-card').first().click();
   await page.waitForSelector('.modal-dialog .modal-table');
-  const modalImage = await page.locator('.modal-dialog .modal-image').evaluate((im) => ({ width: im.getAttribute('width'), height: im.getAttribute('height'), loading: im.getAttribute('loading') }));
-  if (!modalImage.width || !modalImage.height) throw new Error('zoomed image must declare width and height');
-  if (modalImage.loading !== 'eager') throw new Error('zoomed image must load eagerly');
+  const modalDiagram = await page.locator('.modal-dialog .modal-diagram svg').evaluate((svg) => ({
+    texts: svg.querySelectorAll('text').length,
+    embedded: svg.querySelectorAll('image').length,
+    width: svg.getAttribute('width'),
+    height: svg.getAttribute('height'),
+    title: svg.textContent.includes('用例图')
+  }));
+  console.log('atlas modal SVG:', JSON.stringify(modalDiagram));
+  if (modalDiagram.texts < 5 || modalDiagram.embedded !== 0) throw new Error('zoomed diagram should be text-only inline SVG');
+  if (!modalDiagram.width || !modalDiagram.height) throw new Error('zoomed diagram must declare width and height');
+  if (!modalDiagram.title) throw new Error('zoomed diagram is missing the use-case title');
   console.log('atlas modal title:', await page.locator('.modal-title').textContent());
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
   console.log('modal hidden:', await page.locator('#modal').getAttribute('hidden') !== null);
+
+  // 知识地图仍用 WebP，放大时保留宽高和 eager 加载
+  await page.goto(base + '#/lesson/ch1/0');
+  await page.waitForSelector('.figure-card img');
+  await page.locator('.figure-card img').first().click();
+  await page.waitForSelector('.modal-dialog .modal-image');
+  const modalImage = await page.locator('.modal-dialog .modal-image').evaluate((im) => ({ width: im.getAttribute('width'), height: im.getAttribute('height'), loading: im.getAttribute('loading') }));
+  if (!modalImage.width || !modalImage.height) throw new Error('zoomed image must declare width and height');
+  if (modalImage.loading !== 'eager') throw new Error('zoomed image must load eagerly');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+
+  // 章节内的内联 SVG 同样可以点击放大
+  await page.goto(base + '#/lesson/ch3/2');
+  await page.waitForSelector('.figure-diagram svg');
+  await page.locator('.figure-diagram').first().click();
+  await page.waitForSelector('.modal-dialog .modal-diagram svg');
+  const chapterDiagram = await page.locator('.modal-dialog .modal-diagram svg').evaluate((svg) => ({
+    texts: svg.querySelectorAll('text').length,
+    width: svg.getAttribute('width'),
+    height: svg.getAttribute('height')
+  }));
+  if (chapterDiagram.texts < 5 || !chapterDiagram.width || !chapterDiagram.height) throw new Error('zoomed chapter diagram is malformed');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
 
   // 考研真题按章页
   await page.goto(base + '#/papers');

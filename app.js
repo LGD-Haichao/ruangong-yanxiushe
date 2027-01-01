@@ -16,6 +16,8 @@
         ...PAPERS.analysis.map((q) => ({ ...q, type: 'analysis' }))
       ]
     : [];
+  const DIAGRAM_SVGS = typeof DIAGRAMS !== 'undefined' ? DIAGRAMS : {};
+  let diagramInstance = 0;
   const LEVEL_META = {
     master: { label: '掌握', mark: '!', tone: 'master' },
     familiar: { label: '熟悉', mark: '*', tone: 'familiar' },
@@ -79,6 +81,21 @@
   function imageSizeAttrs(src) {
     const size = IMAGE_SIZES[src];
     return size ? ` width="${size[0]}" height="${size[1]}"` : '';
+  }
+
+  function inlineDiagram(src) {
+    const svg = DIAGRAM_SVGS[src];
+    if (!svg) return '';
+    diagramInstance += 1;
+    return svg.replace(/__INSTANCE__/g, `dg-${diagramInstance}`);
+  }
+
+  function figureMedia(b) {
+    const alt = esc(b.alt || b.caption || '图示');
+    if (DIAGRAM_SVGS[b.src]) {
+      return `<div class="figure-diagram" role="img" aria-label="${alt}" data-action="zoom" data-src="${esc(b.src)}" data-caption="${esc(b.caption || '')}">${inlineDiagram(b.src)}</div>`;
+    }
+    return `<img src="${esc(b.src)}"${imageSizeAttrs(b.src)} alt="${alt}" loading="eager" fetchpriority="high" decoding="async" data-action="zoom" data-caption="${esc(b.caption || '')}" />`;
   }
 
   function moduleById(id) {
@@ -565,7 +582,7 @@
         return `<div class="callout ${esc(b.tone || 'tip')}"><div class="callout-label">${labels[b.tone] || '提示'}</div><div><p>${esc(b.text)}</p></div></div>`;
       }
       if (b.type === 'figure') {
-        return `<figure class="figure-card"><img src="${esc(b.src)}"${imageSizeAttrs(b.src)} alt="${esc(b.alt || b.caption || '')}" loading="eager" fetchpriority="high" decoding="async" data-action="zoom" data-caption="${esc(b.caption || '')}" /><figcaption class="figure-caption"><span>${esc(b.caption || '')}</span><span class="zoom-hint">点击放大</span></figcaption></figure>`;
+        return `<figure class="figure-card">${figureMedia(b)}<figcaption class="figure-caption"><span>${esc(b.caption || '')}</span><span class="zoom-hint">点击放大</span></figcaption></figure>`;
       }
       return '';
     }).join('');
@@ -649,8 +666,8 @@
     const filters = groups.map((g) => `<button class="filter ${g === atlasFilter ? 'active' : ''}" type="button" data-filter="${esc(g)}">${esc(g)}</button>`).join('');
     const cards = ATLAS.filter((d) => atlasFilter === '全部' || d.group === atlasFilter).map((d) => `
       <button class="atlas-card" type="button" data-action="open-atlas" data-id="${d.id}">
-        <span class="atlas-thumb"><img src="${esc(d.image)}"${imageSizeAttrs(d.image)} alt="${esc(d.title)}示例" loading="lazy"><span class="atlas-group">${esc(d.group)}</span></span>
-        <span class="atlas-card-body"><span class="atlas-title">${esc(d.title)}</span><span class="atlas-purpose">${esc(d.purpose)}</span><span class="atlas-card-foot"><span>${esc(d.chapter)}</span><span>看图元 →</span></span></span>
+        <span class="atlas-thumb">${DIAGRAM_SVGS[d.image] ? inlineDiagram(d.image) : `<img src="${esc(d.image)}"${imageSizeAttrs(d.image)} alt="${esc(d.title)}示例" loading="lazy">`}</span>
+        <span class="atlas-card-body"><span class="atlas-group">${esc(d.group)}</span><span class="atlas-title">${esc(d.title)}</span><span class="atlas-purpose">${esc(d.purpose)}</span><span class="atlas-card-foot"><span>${esc(d.chapter)}</span><span>看图元 →</span></span></span>
       </button>`).join('');
     main.innerHTML = `<div class="view atlas-page">
       <div class="section-head">
@@ -960,7 +977,10 @@
   }
 
   function openImage(src, caption) {
-    openModal(`<button class="modal-close" type="button" data-action="close-modal" aria-label="关闭">×</button><img class="modal-image" src="${esc(src)}"${imageSizeAttrs(src)} alt="${esc(caption || '图示')}" loading="eager" decoding="async"><p class="modal-title" style="font-size:20px">${esc(caption || '放大查看')}</p><p class="modal-sub">按 Esc 或点击空白处关闭。</p>`);
+    const media = DIAGRAM_SVGS[src]
+      ? `<div class="modal-diagram" role="img" aria-label="${esc(caption || '图示')}">${inlineDiagram(src)}</div>`
+      : `<img class="modal-image" src="${esc(src)}"${imageSizeAttrs(src)} alt="${esc(caption || '图示')}" loading="eager" decoding="async">`;
+    openModal(`<button class="modal-close" type="button" data-action="close-modal" aria-label="关闭">×</button>${media}<p class="modal-title" style="font-size:20px">${esc(caption || '放大查看')}</p><p class="modal-sub">按 Esc 或点击空白处关闭。</p>`);
   }
 
   function chapterIdForLabel(label) {
@@ -973,8 +993,11 @@
     if (!d) return;
     const chapterId = chapterIdForLabel(d.chapter);
     const rows = d.elements.map((r) => `<tr><td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+    const media = DIAGRAM_SVGS[d.image]
+      ? `<div class="modal-diagram" role="img" aria-label="${esc(d.title)}示例">${inlineDiagram(d.image)}</div>`
+      : `<img class="modal-image" src="${esc(d.image)}"${imageSizeAttrs(d.image)} alt="${esc(d.title)}示例" loading="eager" decoding="async">`;
     openModal(`<button class="modal-close" type="button" data-action="close-modal" aria-label="关闭">×</button>
-      <img class="modal-image" src="${esc(d.image)}"${imageSizeAttrs(d.image)} alt="${esc(d.title)}示例" loading="eager" decoding="async">
+      ${media}
       <p class="modal-title">${esc(d.title)}</p>
       <p class="modal-sub">${esc(d.purpose)} · ${esc(d.chapter)}</p>
       <div class="modal-section"><h3>图元表</h3><table class="modal-table"><thead><tr><th>图元</th><th>画法</th><th>含义 / 注意</th></tr></thead><tbody>${rows}</tbody></table></div>

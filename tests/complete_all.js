@@ -1,6 +1,9 @@
 const { chromium } = require('playwright');
+const fs = require('fs');
 
 (async () => {
+  const workflow = fs.readFileSync('.github/workflows/pages.yml', 'utf8');
+  if (!workflow.includes('diagrams.js')) throw new Error('Pages workflow does not deploy diagrams.js');
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto('http://127.0.0.1:8123/#/home');
@@ -70,6 +73,38 @@ const { chromium } = require('playwright');
   if (imageCoverage.nonWebp.length) throw new Error('image references are not WebP: ' + imageCoverage.nonWebp.join(', '));
   if (imageCoverage.unsized.length) throw new Error('image references missing dimensions: ' + imageCoverage.unsized.join(', '));
   if (imageCoverage.unusedSizes.length) throw new Error('unused image size entries: ' + imageCoverage.unusedSizes.join(', '));
+  const diagramCoverage = await page.evaluate(() => {
+    const diagrams = typeof DIAGRAMS === 'undefined' ? {} : DIAGRAMS;
+    const sources = new Set(['assets/img/cover.webp']);
+    for (const m of MODULES) {
+      for (const s of m.steps) {
+        for (const b of (s.blocks || [])) {
+          if (b.type === 'figure') sources.add(b.src);
+        }
+      }
+    }
+    for (const d of ATLAS) sources.add(d.image);
+    const issues = [];
+    for (const [src, markup] of Object.entries(diagrams)) {
+      if (!sources.has(src)) issues.push(src + ' is not referenced by a figure or atlas entry');
+      const doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
+      const svg = doc.querySelector('svg');
+      if (!svg) { issues.push(src + ' is not valid SVG'); continue; }
+      if (!svg.querySelector('text')) issues.push(src + ' has no text nodes');
+      if (svg.querySelector('image')) issues.push(src + ' embeds a raster image');
+      const size = IMAGE_SIZES[src];
+      if (!size || Number(svg.getAttribute('width')) !== size[0] || Number(svg.getAttribute('height')) !== size[1]) issues.push(src + ' size attrs do not match IMAGE_SIZES');
+    }
+    return {
+      entries: Object.keys(diagrams).length,
+      referenced: Object.keys(diagrams).filter((src) => sources.has(src)).length,
+      issues
+    };
+  });
+  console.log('diagram coverage:', JSON.stringify(diagramCoverage));
+  if (diagramCoverage.entries !== 9) throw new Error('expected 9 inline SVG diagrams, got ' + diagramCoverage.entries);
+  if (diagramCoverage.referenced !== 9) throw new Error('expected 9 referenced inline SVG diagrams, got ' + diagramCoverage.referenced);
+  if (diagramCoverage.issues.length) throw new Error('inline diagram issues: ' + diagramCoverage.issues.join('; '));
   for (const m of quizzes) {
     await page.goto('http://127.0.0.1:8123/#/lesson/' + m.id + '/3');
     await page.waitForSelector('.quiz');
