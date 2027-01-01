@@ -29,6 +29,25 @@ const { chromium } = require('playwright');
   if (coverage.summaryChapters !== 12) throw new Error('expected 12 summary chapters, got ' + coverage.summaryChapters);
   if (coverage.summaryExamTypes !== 3) throw new Error('expected 3 exam types, got ' + coverage.summaryExamTypes);
   if (!coverage.summaryCoversModules) throw new Error('summary page is missing a main-course chapter');
+  const paperCoverage = await page.evaluate(() => {
+    const all = [...PAPERS.questions, ...PAPERS.analysis];
+    const chapters = [...new Set(all.flatMap((q) => q.chapters))];
+    return {
+      mcq: PAPERS.questions.length,
+      analysis: PAPERS.analysis.length,
+      badAnswers: PAPERS.questions.filter((q) => typeof q.answer !== 'number' || q.answer < 0 || q.answer >= q.options.length).length,
+      missingChapters: chapters.filter((id) => !MODULES.some((m) => m.id === id)),
+      coveredChapters: chapters.filter((id) => MODULES.some((m) => m.id === id)).length,
+      levels: [...new Set(all.map((q) => q.level))].sort()
+    };
+  });
+  console.log('paper coverage:', JSON.stringify(paperCoverage));
+  if (paperCoverage.mcq !== 77) throw new Error('expected 77 single-choice paper questions, got ' + paperCoverage.mcq);
+  if (paperCoverage.analysis !== 12) throw new Error('expected 12 analysis paper questions, got ' + paperCoverage.analysis);
+  if (paperCoverage.badAnswers !== 0) throw new Error('paper question has an invalid answer index');
+  if (paperCoverage.missingChapters.length) throw new Error('paper questions reference unknown chapters: ' + paperCoverage.missingChapters.join(', '));
+  if (paperCoverage.coveredChapters !== 12) throw new Error('expected paper questions to cover 12 chapters, got ' + paperCoverage.coveredChapters);
+  if (paperCoverage.levels.length !== 4) throw new Error('expected 4 paper mastery levels, got ' + paperCoverage.levels.join(', '));
   for (const m of quizzes) {
     await page.goto('http://127.0.0.1:8123/#/lesson/' + m.id + '/3');
     await page.waitForSelector('.quiz');

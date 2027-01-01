@@ -8,6 +8,21 @@
   const modal = $('#modal');
   const modalDialog = $('#modalDialog');
   const toast = $('#toast');
+  const readingBar = $('#readingProgress i');
+
+  const PAPER_ITEMS = typeof PAPERS !== 'undefined'
+    ? [
+        ...PAPERS.questions.map((q) => ({ ...q, type: 'single' })),
+        ...PAPERS.analysis.map((q) => ({ ...q, type: 'analysis' }))
+      ]
+    : [];
+  const LEVEL_META = {
+    master: { label: '掌握', mark: '!', tone: 'master' },
+    familiar: { label: '熟悉', mark: '*', tone: 'familiar' },
+    know: { label: '了解', mark: '', tone: 'know' },
+    extra: { label: '总结未列', mark: '', tone: 'extra' }
+  };
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const defaultState = {
     completed: {},
@@ -23,6 +38,10 @@
   let examRuntime = null;
   let atlasFilter = '全部';
   let toastTimer = null;
+  let paperFilter = { chapter: 'all', year: 'all', type: 'all', level: 'all' };
+  let paperOpen = new Set();
+  let viewTransition = null;
+  let animateNextRoute = false;
 
   function loadState() {
     try {
@@ -90,16 +109,97 @@
     return next ? { name: 'lesson', id: next.id, step: 0 } : { name: 'exam' };
   }
 
+  function papersForChapter(id) {
+    return PAPER_ITEMS.filter((q) => q.chapters.includes(id));
+  }
+
+  function renderPriorityPanel(m) {
+    const summary = SUMMARY.chapters.find((c) => c.id === m.id);
+    const levels = ['master', 'familiar', 'know'].filter((level) => {
+      const group = summary ? summary.groups.find((g) => g.level === level) : null;
+      return group && group.topics.length;
+    });
+    const rows = levels.map((level) => {
+      const meta = LEVEL_META[level];
+      const group = summary ? summary.groups.find((g) => g.level === level) : null;
+      const topics = group && group.topics.length ? group.topics : [];
+      const topicsHtml = topics.map((t) => `<span class="priority-topic">${esc(t)}</span>`).join('');
+      return `<div class="priority-row ${level}">
+        <span class="priority-badge ${level}">${meta.label}${meta.mark}</span>
+        <div class="priority-topics">${topicsHtml}</div>
+      </div>`;
+    }).join('');
+    const items = papersForChapter(m.id);
+    const y2023 = items.filter((q) => q.year === 2023).length;
+    const y2024 = items.filter((q) => q.year === 2024).length;
+    const analysis = items.filter((q) => q.type === 'analysis').length;
+    return `<section class="lesson-priority" aria-label="课程总结重点">
+      <div class="priority-head">
+        <div><span class="priority-kicker">课程总结</span><h2>这一章要求到什么程度</h2></div>
+        <a class="inline-link" href="#/summary">完整分级 →</a>
+      </div>
+      <div class="priority-rows">${rows}</div>
+      <div class="priority-foot">
+        <span>本章 2023–2024 考研真题 ${items.length} 题：2023 年 ${y2023} 题 · 2024 年 ${y2024} 题 · 综合 ${analysis} 题</span>
+        <a class="inline-link" href="#/papers/${m.id}">查看按章真题 →</a>
+      </div>
+    </section>`;
+  }
+
+  function renderChapterPapers(m) {
+    const items = papersForChapter(m.id);
+    if (!items.length) return '';
+    const levels = ['master', 'familiar', 'know', 'extra'];
+    const groups = levels.map((level) => {
+      const list = items.filter((q) => q.level === level);
+      if (!list.length) return '';
+      const meta = LEVEL_META[level];
+      const chips = list.map((q) => `<a class="paper-chip ${q.type}" href="#/papers/${m.id}" title="${esc(q.topic)}">
+        <span class="paper-chip-year">${q.year}</span>
+        <span class="paper-chip-no">${q.type === 'analysis' ? esc(q.no) : `Q${q.no}`}</span>
+        <span class="paper-chip-topic">${esc(q.topic)}</span>
+      </a>`).join('');
+      return `<div class="paper-brief-row">
+        <span class="priority-badge ${level}">${meta.label}${meta.mark}</span>
+        <div class="paper-brief-items">${chips}</div>
+      </div>`;
+    }).join('');
+    return `<section class="chapter-papers" aria-label="本章考研真题">
+      <div class="chapter-papers-head">
+        <div><h3>本章 2023–2024 考研真题</h3><p>按课程总结的掌握层级归类，点击题号查看题目、参考答案与解析。</p></div>
+        <a class="btn btn-ghost btn-small" href="#/papers/${m.id}">查看本章 ${items.length} 题 →</a>
+      </div>
+      <details class="chapter-paper-details" open>
+        <summary>按课程总结重点列题号</summary>
+        <div class="paper-brief">${groups}</div>
+      </details>
+      <p class="chapter-papers-note">收录 2023、2024 年考研真题；答案默认折叠，建议先完成下面的小测，再逐题核对。</p>
+    </section>`;
+  }
+
+  function updateReadingProgress() {
+    if (!readingBar) return;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    readingBar.style.transform = `scaleX(${progress})`;
+  }
+
   function go(route) {
     let hash = '#/home';
     if (route.name === 'lesson') hash = `#/lesson/${route.id}/${route.step || 0}`;
     if (route.name === 'atlas') hash = '#/atlas';
     if (route.name === 'exam') hash = '#/exam';
     if (route.name === 'summary') hash = '#/summary';
+    if (route.name === 'papers') {
+      const chapter = route.chapter && route.chapter !== 'all' ? `/${route.chapter}` : '';
+      hash = `#/papers${chapter}`;
+    }
     if (location.hash === hash) {
       renderRoute();
       return;
     }
+    animateNextRoute = true;
     location.hash = hash;
   }
 
@@ -115,11 +215,46 @@
     if (parts[0] === 'atlas') return { name: 'atlas' };
     if (parts[0] === 'exam') return { name: 'exam' };
     if (parts[0] === 'summary') return { name: 'summary' };
+    if (parts[0] === 'papers') return { name: 'papers', chapter: parts[1] || 'all' };
     return { name: 'home' };
+  }
+
+  function transitionRoute() {
+    const shouldAnimate = animateNextRoute;
+    animateNextRoute = false;
+    if (viewTransition) {
+      const old = viewTransition;
+      viewTransition = null;
+      document.documentElement.classList.remove('vt');
+      try { old.skipTransition(); } catch (e) {}
+      renderRoute();
+      return;
+    }
+    if (!shouldAnimate || !document.startViewTransition || reduceMotion.matches) {
+      renderRoute();
+      return;
+    }
+    document.documentElement.classList.add('vt');
+    const vt = document.startViewTransition(() => renderRoute());
+    viewTransition = vt;
+    const finish = () => {
+      if (viewTransition === vt) {
+        $$('.view').forEach((el) => el.classList.add('no-enter'));
+        document.documentElement.classList.remove('vt');
+        viewTransition = null;
+      }
+    };
+    if (vt.ready && typeof vt.ready.catch === 'function') vt.ready.catch(() => {});
+    if (vt.updateCallbackDone && typeof vt.updateCallbackDone.catch === 'function') vt.updateCallbackDone.catch(() => {});
+    vt.finished.then(finish, finish);
   }
 
   function renderRoute() {
     const route = parseHash();
+    if (route.name === 'papers') {
+      const chapter = route.chapter || 'all';
+      paperFilter.chapter = MODULES.some((m) => m.id === chapter) ? chapter : 'all';
+    }
     if (route.name === 'lesson') {
       const m = moduleById(route.id);
       if (!m) {
@@ -136,6 +271,7 @@
       saveState();
     }
     currentRoute = route;
+    document.body.dataset.route = route.name;
     closeModal();
     renderChrome(route);
     if (route.name === 'home') renderHome();
@@ -143,7 +279,9 @@
     if (route.name === 'atlas') renderAtlas();
     if (route.name === 'exam') renderExam();
     if (route.name === 'summary') renderSummary();
+    if (route.name === 'papers') renderPapers();
     window.scrollTo({ top: 0, behavior: 'auto' });
+    requestAnimationFrame(updateReadingProgress);
     try { main.focus({ preventScroll: true }); } catch (e) {}
   }
 
@@ -180,7 +318,7 @@
     side.innerHTML = `
       <div class="sidebar-inner">
         <p class="side-title">学习路线</p>
-        <p class="side-note">12 章主课，每章 4 步。建议按顺序走，图鉴、结课重点和模考随时可用。</p>
+        <p class="side-note">12 章主课，每章 4 步。建议按顺序走，图鉴、结课重点、考研真题和模考随时可用。</p>
         <div class="side-progress">
           <div class="side-progress-row"><span>课程进度</span><strong>${done} / ${MODULES.length}</strong></div>
           <div class="side-bar"><i style="width:${Math.round((done / MODULES.length) * 100)}%"></i></div>
@@ -195,6 +333,9 @@
           </a>
           <a class="nav-item ${activeId === 'atlas' ? 'active' : ''}" href="#/atlas">
             <span class="nav-num">图</span><span class="nav-text">图鉴与画图</span><span class="nav-dot"></span>
+          </a>
+          <a class="nav-item ${activeId === 'papers' ? 'active' : ''}" href="#/papers">
+            <span class="nav-num">研</span><span class="nav-text">考研真题</span><span class="nav-dot"></span>
           </a>
           <a class="nav-item ${activeId === 'exam' ? 'active' : ''} ${allCompleted() ? '' : 'locked'}" href="#/exam">
             <span class="nav-num">考</span><span class="nav-text">期末模拟</span><span class="nav-dot"></span>
@@ -250,10 +391,11 @@
         <div class="hero-copy">
           <div class="eyebrow">软件工程 · 从需求到交付</div>
           <h1 class="hero-title"><span class="line">把整门软件工程，</span><span class="line">学成<em>一条线</em>。</span></h1>
-            <p class="hero-sub">从软件危机到项目交付，12 章按“这一关 → 核心 → 应用 → 过关”推进。每章讲解更细，配有步骤、例子和图示，并标出 AI 时代的用法和考试提示；九种常用图单独放进图鉴，随时查、随时画。</p>
+            <p class="hero-sub">从软件危机到项目交付，12 章按“这一关 → 核心 → 应用 → 过关”推进。每章讲解更细，配有步骤、例子和图示；2023、2024 考研真题按课程总结重点查，九种常用图单独放进图鉴。</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="${heroHref}">${allCompleted() ? '进入期末模拟' : '继续学习'} <span aria-hidden="true">→</span></a>
             <button class="btn btn-ghost" type="button" data-scroll-target="modules">看课程地图</button>
+            <a class="btn btn-ghost" href="#/papers">考研真题</a>
           </div>
           <div class="hero-meta">
             <span class="meta-chip"><strong>12</strong> 章主课</span>
@@ -305,7 +447,7 @@
           </div>
           <div class="course-note">
             <h4>课程说明</h4>
-            <p>${esc(COURSE.gaps)}<br><br>建议先按章节顺序走完一遍，再用“图鉴”查图元，最后用“期末模拟”做一次诊断。进度只保存在当前浏览器里。</p>
+            <p>${esc(COURSE.gaps)}<br><br>建议先按章节顺序走完一遍，再用“图鉴”查图元，用“考研真题”按课程总结重点核对往年题，最后用“期末模拟”做一次诊断。进度只保存在当前浏览器里。</p>
           </div>
         </div>
       </section>
@@ -343,7 +485,7 @@
 
     let content = renderBlocks(s.blocks || []);
     if (step === 2) content += renderSortGame(m);
-    if (step === 3) content += renderQuiz(m);
+    if (step === 3) content = renderChapterPapers(m) + renderQuiz(m);
 
     const prev = step > 0 ? `<a class="btn btn-ghost" href="#/lesson/${m.id}/${step - 1}">← 上一步</a>` : '<span class="spacer"></span>';
     let next = '';
@@ -360,17 +502,21 @@
       <header class="lesson-head">
         <div class="lesson-topline">
           <div class="lesson-kicker">${m.chapter} · ${esc(m.kicker)}</div>
-          <div class="lesson-meta"><span>${m.minutes} 分钟</span><span>4 步</span><span>${done ? '已点亮' : '进行中'}</span></div>
+          <div class="lesson-meta"><span>${m.minutes} 分钟</span><span>${m.steps.length} 步</span><span>${done ? '已点亮' : '进行中'}</span></div>
         </div>
         <h1 class="lesson-title">${esc(m.title)}</h1>
         <p class="lesson-sub">${esc(m.kicker)}</p>
         <p class="lesson-goal"><strong>学习目标：</strong>${esc(m.goal)}</p>
-        <p class="lesson-goal"><strong>考试重点：</strong>${esc(m.exam)} <a class="inline-link" href="#/summary">查看课程总结分级 →</a></p>
+        ${renderPriorityPanel(m)}
+        <details class="exam-scope">
+          <summary>查看本章详细考试范围（来自课件）</summary>
+          <p>${esc(m.exam)}</p>
+        </details>
       </header>
       <nav class="step-tabs" aria-label="学习步骤">${tabs}</nav>
       <section class="panel">
         <div class="step-head">
-          <div class="step-eyebrow">STEP ${step + 1} / 4</div>
+          <div class="step-eyebrow">STEP ${step + 1} / ${m.steps.length}</div>
           <h2 class="step-title">${esc(s.title)}</h2>
         </div>
         <div class="step-content">${content}</div>
@@ -380,7 +526,19 @@
   }
 
   function renderBlocks(blocks) {
-    return blocks.map((b) => {
+    const headings = blocks.filter((b) => b.type === 'heading');
+    const toc = headings.length >= 2
+      ? `<nav class="block-toc" aria-label="本步内容">
+          <span class="block-toc-label">本步目录</span>
+          <div class="block-toc-links">${headings.map((b, i) => `<button class="toc-link" type="button" data-scroll-target="sec-${i + 1}">${esc(b.text)}</button>`).join('')}</div>
+        </nav>`
+      : '';
+    let headingIndex = 0;
+    const body = blocks.map((b) => {
+      if (b.type === 'heading') {
+        headingIndex += 1;
+        return `<h3 class="block-heading" id="sec-${headingIndex}">${esc(b.text)}</h3>`;
+      }
       if (b.type === 'lead') return `<p class="lead">${esc(b.text)}</p>`;
       if (b.type === 'p') return `<p>${esc(b.text)}</p>`;
       if (b.type === 'outcomes') {
@@ -406,6 +564,7 @@
       }
       return '';
     }).join('');
+    return toc + body;
   }
 
   function shuffle(list) {
@@ -501,6 +660,150 @@
     </div>`;
   }
 
+  function paperMatches(q) {
+    if (paperFilter.chapter !== 'all' && !q.chapters.includes(paperFilter.chapter)) return false;
+    if (paperFilter.year !== 'all' && String(q.year) !== String(paperFilter.year)) return false;
+    if (paperFilter.type !== 'all' && q.type !== paperFilter.type) return false;
+    if (paperFilter.level !== 'all' && q.level !== paperFilter.level) return false;
+    return true;
+  }
+
+  function paperNoValue(q) {
+    if (q.type === 'analysis') return 1000 + (Number(String(q.no).replace(/\D/g, '')) || 0);
+    return Number(q.no) || 0;
+  }
+
+  function paperSort(a, b) {
+    if (a.year !== b.year) return b.year - a.year;
+    if (a.type !== b.type) return a.type === 'single' ? -1 : 1;
+    return paperNoValue(a) - paperNoValue(b);
+  }
+
+  function visiblePapers() {
+    return PAPER_ITEMS.filter(paperMatches).sort(paperSort);
+  }
+
+  function paperFilterChip(dimension, value, label) {
+    const active = String(paperFilter[dimension]) === String(value);
+    return `<button class="filter ${active ? 'active' : ''}" type="button" data-paper-filter="${dimension}" data-paper-value="${esc(value)}">${esc(label)}</button>`;
+  }
+
+  function paperLevelChip(level) {
+    const meta = LEVEL_META[level] || LEVEL_META.know;
+    return `${meta.label}${meta.mark}`;
+  }
+
+  function renderPaperSummaryLine(chapterId) {
+    const summary = SUMMARY.chapters.find((c) => c.id === chapterId);
+    if (!summary) return '';
+    const parts = ['master', 'familiar', 'know'].map((level) => {
+      const group = summary.groups.find((g) => g.level === level);
+      if (!group || !group.topics.length) return '';
+      return `<span class="paper-group-level"><b>${paperLevelChip(level)}</b>${esc(group.topics.join('、'))}</span>`;
+    }).filter(Boolean);
+    return `<div class="paper-group-levels">${parts.join('')}</div>`;
+  }
+
+  function renderPaperCard(q) {
+    const level = LEVEL_META[q.level] || LEVEL_META.know;
+    const open = paperOpen.has(q.id);
+    const options = q.type === 'single' && q.options
+      ? `<div class="paper-options">${q.options.map((o, i) => `<div class="paper-option ${i === q.answer ? 'right' : ''}">
+          <span class="paper-letter">${String.fromCharCode(65 + i)}</span><span>${esc(o)}</span>
+        </div>`).join('')}</div>`
+      : '';
+    const code = q.code ? `<pre class="question-code paper-code">${esc(q.code)}</pre>` : '';
+    const note = q.note ? `<p class="paper-note">${esc(q.note)}</p>` : '';
+    const chapterLabels = q.chapters.map((id) => moduleById(id)?.chapter || id).join(' / ');
+    const answerText = q.type === 'single'
+      ? `<p class="paper-answer-line"><strong>答案：</strong>${String.fromCharCode(65 + q.answer)}．${esc(q.options[q.answer])}</p><p class="paper-explain">${esc(q.explain)}</p>`
+      : `<p class="paper-answer-line"><strong>解题要点</strong></p><ol class="paper-approach">${q.approach.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
+    const typeLabel = q.type === 'single' ? '单项选择题' : '综合应用题';
+    const noLabel = q.type === 'single' ? `第 ${q.no} 题` : q.no;
+    return `<article class="paper-card ${q.type} ${open ? 'open' : ''}" id="paper-${esc(q.id)}" data-paper-id="${esc(q.id)}">
+      <div class="paper-top">
+        <span class="paper-year">${q.year} 考研</span>
+        <span class="paper-no">${esc(noLabel)}</span>
+        <span class="paper-type">${typeLabel}</span>
+        <span class="priority-badge ${level.tone}">${level.label}${level.mark}</span>
+        <span class="paper-chapters">${esc(chapterLabels)}</span>
+      </div>
+      <div class="paper-topic">${esc(q.topic)}</div>
+      <p class="paper-q">${esc(q.q)}</p>
+      ${code}
+      ${options}
+      ${note}
+      <div class="paper-actions-row">
+        <button class="paper-toggle" type="button" data-action="toggle-paper" data-paper-toggle="${esc(q.id)}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="paper-answer-${esc(q.id)}">${open ? '收起答案' : '显示答案与解析'}</button>
+        <span class="paper-points">${q.type === 'single' ? '单选 · 2 分口径' : '综合 · 分析设计'}</span>
+      </div>
+      <div class="paper-answer" id="paper-answer-${esc(q.id)}" aria-hidden="${open ? 'false' : 'true'}"><div class="paper-answer-inner"><div class="paper-answer-content">${answerText}</div></div></div>
+    </article>`;
+  }
+
+  function renderPapers(noEnter = false) {
+    const items = visiblePapers();
+    const chapters = paperFilter.chapter === 'all'
+      ? MODULES.map((m) => m.id)
+      : [paperFilter.chapter];
+    const groups = chapters.map((id) => {
+      const m = moduleById(id);
+      if (!m) return '';
+      const list = items.filter((q) => (paperFilter.chapter === 'all' ? q.chapters[0] === id : true));
+      if (!list.length) return '';
+      return `<section class="paper-group" id="papers-${esc(id)}">
+        <div class="paper-group-head">
+          <div class="paper-group-title"><span class="paper-group-num">${m.num}</span><h2>${esc(m.title)}</h2><span class="paper-group-count">${list.length} 题</span></div>
+          ${renderPaperSummaryLine(id)}
+        </div>
+        <div class="paper-list">${list.map(renderPaperCard).join('')}</div>
+      </section>`;
+    }).join('');
+    const chapterChips = paperFilterChip('chapter', 'all', '全部章节') + MODULES.map((m) => paperFilterChip('chapter', m.id, `${m.chapter} ${m.title}`)).join('');
+    const yearChips = paperFilterChip('year', 'all', '全部年份') + [2024, 2023].map((y) => paperFilterChip('year', String(y), `${y} 年`)).join('');
+    const typeChips = paperFilterChip('type', 'all', '全部题型') + paperFilterChip('type', 'single', '单项选择') + paperFilterChip('type', 'analysis', '综合应用');
+    const levelChips = paperFilterChip('level', 'all', '全部层级') + ['master', 'familiar', 'know', 'extra'].map((level) => paperFilterChip('level', level, paperLevelChip(level))).join('');
+    const hasFilter = paperFilter.chapter !== 'all' || paperFilter.year !== 'all' || paperFilter.type !== 'all' || paperFilter.level !== 'all';
+    const empty = !items.length
+      ? `<div class="paper-empty"><strong>没有符合条件的题目</strong><p>可以调整年份、题型或重点层级，或者重置筛选。</p></div>`
+      : '';
+    main.innerHTML = `<div class="view papers-page ${noEnter ? 'no-enter' : ''}">
+      <div class="section-head papers-head">
+        <div>
+          <div class="eyebrow">考研真题</div>
+          <h1 class="section-title">${esc(PAPERS.title)}</h1>
+          <p class="papers-intro">${esc(PAPERS.intro)}</p>
+        </div>
+        <div class="papers-stats" aria-label="真题统计">
+          <div><strong>${PAPERS.questions.length}</strong><span>单项选择题</span></div>
+          <div><strong>${PAPERS.analysis.length}</strong><span>综合应用题</span></div>
+          <div><strong>${MODULES.length}</strong><span>覆盖章节</span></div>
+        </div>
+      </div>
+      <div class="papers-tools">
+        <div class="paper-filter-row"><span class="paper-filter-label">章节</span><div class="filters">${chapterChips}</div></div>
+        <div class="paper-filter-row"><span class="paper-filter-label">年份</span><div class="filters">${yearChips}</div></div>
+        <div class="paper-filter-row"><span class="paper-filter-label">题型</span><div class="filters">${typeChips}</div></div>
+        <div class="paper-filter-row"><span class="paper-filter-label">重点</span><div class="filters">${levelChips}</div></div>
+        <div class="papers-toolbar">
+          <span class="paper-result">当前显示 <strong>${items.length}</strong> / ${PAPER_ITEMS.length} 题</span>
+          <span class="paper-actions">
+            <button class="btn btn-ghost btn-small" type="button" data-action="expand-papers">全部展开</button>
+            <button class="btn btn-ghost btn-small" type="button" data-action="collapse-papers">全部收起</button>
+            ${hasFilter ? '<button class="btn btn-ghost btn-small" type="button" data-action="paper-reset">重置筛选</button>' : ''}
+          </span>
+        </div>
+      </div>
+      ${groups}
+      ${empty}
+      <div class="papers-footnote">
+          <p>答案与解析参考 2023、2024 年公开答案卷整理。2023 年第 10、19、23 题涉及原始图形或选项未能完整识别，未收入本页：参考答案为 10-D、19-B、23-D。</p>
+          <p>个别题目与答案卷有口径差异，已在题目下注明。2024 年第 17 题按健壮边界值定义保留选项 A，公开答案卷给 B。</p>
+        <p>2016–2017 期末原题已放入各章小测；跨章的综合应用题在“全部章节”视图下归入首次列出的章节，在章节筛选下会出现在所有相关章节。</p>
+      </div>
+    </div>`;
+  }
+
   function renderSummary() {
     const levelById = Object.fromEntries(SUMMARY.levels.map((level) => [level.key, level]));
     const levelLabel = (level) => level.mark ? `${level.name} ${level.mark}` : level.name;
@@ -545,6 +848,7 @@
           <div class="eyebrow">课程总结</div>
           <h1 class="section-title">结课重点</h1>
           <p class="summary-intro">${esc(SUMMARY.intro)}</p>
+          <p class="summary-jump"><a class="btn btn-ghost btn-small" href="#/papers">按这些重点查看 2023、2024 考研真题 <span aria-hidden="true">→</span></a></p>
         </div>
       </div>
       <div class="summary-levels">${levelCards}</div>
@@ -795,7 +1099,7 @@
   }
 
   document.addEventListener('click', (e) => {
-    const target = e.target.closest('[data-action], [data-scroll-target], [data-filter], [data-sort-index], .option');
+    const target = e.target.closest('[data-action], [data-scroll-target], [data-filter], [data-paper-filter], [data-sort-index], .option');
     if (!target) return;
 
     if (target.matches('[data-sort-index]')) {
@@ -810,6 +1114,18 @@
       } else if (target.dataset.question) {
         e.preventDefault();
         handleQuizClick(target);
+      }
+      return;
+    }
+    if (target.dataset.paperFilter) {
+      e.preventDefault();
+      const dim = target.dataset.paperFilter;
+      const value = target.dataset.paperValue;
+      if (dim === 'chapter') {
+        go({ name: 'papers', chapter: value });
+      } else {
+        paperFilter[dim] = value;
+        renderPapers(true);
       }
       return;
     }
@@ -869,11 +1185,43 @@
       e.preventDefault();
       examRuntime = { answers: {}, submitted: false, score: null };
       renderExam();
+    } else if (action === 'toggle-paper') {
+      e.preventDefault();
+      const id = target.dataset.paperToggle;
+      const card = document.getElementById(`paper-${id}`);
+      if (!card) return;
+      const isOpen = card.classList.toggle('open');
+      if (isOpen) paperOpen.add(id); else paperOpen.delete(id);
+      target.textContent = isOpen ? '收起答案' : '显示答案与解析';
+      target.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      const answer = $('.paper-answer', card);
+      if (answer) answer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    } else if (action === 'expand-papers') {
+      e.preventDefault();
+      visiblePapers().forEach((q) => paperOpen.add(q.id));
+      renderPapers(true);
+    } else if (action === 'collapse-papers') {
+      e.preventDefault();
+      paperOpen.clear();
+      renderPapers(true);
+    } else if (action === 'paper-reset') {
+      e.preventDefault();
+      paperFilter = { chapter: 'all', year: 'all', type: 'all', level: 'all' };
+      paperOpen.clear();
+      go({ name: 'papers', chapter: 'all' });
     }
   });
 
   document.addEventListener('click', (e) => {
     if (e.target === modal || e.target.classList.contains('modal-backdrop')) closeModal();
+  });
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#/"]');
+    if (!link) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (link.target && link.target !== '_self') return;
+    animateNextRoute = true;
   });
 
   document.addEventListener('keydown', (e) => {
@@ -885,11 +1233,22 @@
     if (link) closeModal();
   });
 
-  window.addEventListener('hashchange', renderRoute);
+  let scrollFrame = null;
+  window.addEventListener('scroll', () => {
+    if (scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = null;
+      updateReadingProgress();
+    });
+  }, { passive: true });
+  window.addEventListener('resize', updateReadingProgress);
+  window.addEventListener('hashchange', transitionRoute);
 
   if (!location.hash || location.hash === '#') {
-    location.replace('#/home');
-  } else {
-    renderRoute();
+    history.replaceState(null, '', '#/home');
+  }
+  renderRoute();
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => updateReadingProgress()).observe(main);
   }
 })();

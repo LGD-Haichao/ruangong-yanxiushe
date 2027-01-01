@@ -53,10 +53,20 @@ const { chromium } = require('playwright');
     await page.locator('.sort-chip', { hasText: item }).click();
   }
   console.log('sort feedback:', await page.locator('.sort-feedback').textContent());
+  const tocLinks = await page.locator('.toc-link').count();
+  const priorityPanels = await page.locator('.lesson-priority').count();
+  console.log('lesson toc links:', tocLinks, 'priority panels:', priorityPanels);
+  if (tocLinks < 2) throw new Error('in-step table of contents is missing on the long step');
+  if (priorityPanels !== 1) throw new Error('lesson priority panel is missing');
 
   // 章节小测与完成
   await page.goto(base + '#/lesson/ch1/3');
   await page.waitForSelector('.quiz');
+  const chapterPapers = await page.locator('.chapter-papers').count();
+  const paperChips = await page.locator('.paper-chip').count();
+  console.log('chapter papers:', chapterPapers, 'chips:', paperChips);
+  if (chapterPapers !== 1) throw new Error('chapter exam brief is missing');
+  if (paperChips !== 9) throw new Error('expected 9 chapter exam chips, got ' + paperChips);
   await page.locator('.question[data-q="ch1-q1"] .option[data-index="2"]').click();
   await page.locator('.question[data-q="ch1-q2"] .option[data-index="3"]').click();
   await page.locator('.question[data-q="ch1-q3"] .option[data-index="1"]').click();
@@ -88,6 +98,33 @@ const { chromium } = require('playwright');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
   console.log('modal hidden:', await page.locator('#modal').getAttribute('hidden') !== null);
+
+  // 考研真题按章页
+  await page.goto(base + '#/papers');
+  await page.waitForSelector('.papers-page');
+  const paperCards = await page.locator('.paper-card').count();
+  const paperGroups = await page.locator('.paper-group').count();
+  const paperFilters = await page.locator('.paper-filter-row').count();
+  console.log('paper cards:', paperCards, 'groups:', paperGroups, 'filters:', paperFilters);
+  if (paperCards !== 89) throw new Error('expected 89 paper cards, got ' + paperCards);
+  if (paperGroups !== 12) throw new Error('expected 12 paper groups, got ' + paperGroups);
+  if (paperFilters !== 4) throw new Error('expected 4 paper filter rows, got ' + paperFilters);
+  const firstPaper = page.locator('.paper-card').first();
+  await firstPaper.locator('.paper-toggle').click();
+  await page.waitForTimeout(450);
+  if (!(await firstPaper.evaluate((el) => el.classList.contains('open')))) throw new Error('paper answer did not open');
+  await page.locator('[data-paper-filter="level"][data-paper-value="master"]').click();
+  await page.waitForTimeout(360);
+  const masterPaperCards = await page.locator('.paper-card').count();
+  console.log('master paper cards:', masterPaperCards);
+  if (masterPaperCards !== 20) throw new Error('expected 20 master-level paper cards, got ' + masterPaperCards);
+  await page.locator('[data-action="paper-reset"]').click();
+  await page.waitForFunction(() => location.hash === '#/papers' && document.querySelectorAll('.paper-card').length === 89);
+  await page.goto(base + '#/papers/ch4');
+  await page.waitForSelector('.paper-group#papers-ch4');
+  const ch4PaperCards = await page.locator('.paper-card').count();
+  console.log('ch4 paper cards:', ch4PaperCards);
+  if (ch4PaperCards !== 7) throw new Error('expected 7 chapter 4 paper cards, got ' + ch4PaperCards);
 
   // 期末模拟锁定
   await page.goto(base + '#/exam');
@@ -138,5 +175,6 @@ const { chromium } = require('playwright');
   console.log('docs encoding: UTF-8');
 
   console.log('errors:', errors.length ? errors : 'none');
+  if (errors.length) throw new Error('browser errors: ' + errors.join('; '));
   await browser.close();
 })();

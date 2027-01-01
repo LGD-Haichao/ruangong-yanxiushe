@@ -30,7 +30,7 @@ jobs:
       - name: Prepare static files
         run: |
           mkdir _site
-          cp -r index.html styles.css data.js app.js README.md LICENSE NOTICE.md CONTRIBUTING.md assets _site/
+          cp -r index.html styles.css data.js papers.js app.js README.md LICENSE NOTICE.md CONTRIBUTING.md assets _site/
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

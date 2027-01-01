@@ -32,6 +32,9 @@ const { chromium } = require('playwright');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(80);
   }
+  await page.goto('http://127.0.0.1:8123/#/papers');
+  await page.waitForSelector('.papers-page');
+  console.log('paper cards', await page.locator('.paper-card').count(), 'groups', await page.locator('.paper-group').count());
   console.log('bad images', badImages);
   console.log('errors', errors.length ? errors : 'none');
   await browser.close();
