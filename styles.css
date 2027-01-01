@@ -723,6 +723,7 @@ body[data-route="summary"] .reading-progress {
 .hero-card img {
   display: block;
   width: 100%;
+  height: auto;
   border-radius: 16px;
 }
 
@@ -1002,6 +1003,7 @@ body[data-route="summary"] .reading-progress {
 
 .feature-card img {
   width: 100%;
+  height: auto;
   border-radius: 12px;
   border: 1px solid var(--line);
 }
@@ -1487,6 +1489,7 @@ body[data-route="summary"] .reading-progress {
 .figure-card img {
   display: block;
   width: 100%;
+  height: auto;
   cursor: zoom-in;
   transition: filter 0.2s ease;
 }
@@ -2259,6 +2262,7 @@ body[data-route="summary"] .reading-progress {
 .modal-image {
   display: block;
   width: 100%;
+  height: auto;
   border-radius: 14px;
   border: 1px solid var(--line);
 }

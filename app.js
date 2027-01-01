@@ -76,6 +76,11 @@
       .replace(/'/g, '&#039;');
   }
 
+  function imageSizeAttrs(src) {
+    const size = IMAGE_SIZES[src];
+    return size ? ` width="${size[0]}" height="${size[1]}"` : '';
+  }
+
   function moduleById(id) {
     return MODULES.find((m) => m.id === id);
   }
@@ -408,7 +413,7 @@
         </div>
         <div class="hero-visual" aria-hidden="true">
           <div class="hero-stamp">SE<br>STUDY</div>
-          <div class="hero-card"><img src="assets/img/cover.png" alt="九种图封面拼图"></div>
+          <div class="hero-card"><img src="assets/img/cover.webp"${imageSizeAttrs('assets/img/cover.webp')} alt="九种图封面拼图" loading="eager" fetchpriority="high" decoding="async"></div>
           <div class="hero-note"><strong>学习路线</strong>先学会看图，再学会画图，最后用图和模型完成分析与设计。</div>
         </div>
       </section>
@@ -457,7 +462,7 @@
           <a class="feature-card" href="#/atlas">
             <h3>图鉴与画图</h3>
             <p>九种常用图的示例、元素表和画图步骤集中放在这里。点开一张图，就能看到“它回答什么问题、每个图元是什么”。</p>
-            <img src="assets/img/cover.png" alt="九种图封面拼图">
+            <img src="assets/img/cover.webp"${imageSizeAttrs('assets/img/cover.webp')} alt="九种图封面拼图" loading="eager" decoding="async">
             <span class="meta-chip">查看图鉴 <strong>→</strong></span>
           </a>
           <div class="feature-card">
@@ -560,7 +565,7 @@
         return `<div class="callout ${esc(b.tone || 'tip')}"><div class="callout-label">${labels[b.tone] || '提示'}</div><div><p>${esc(b.text)}</p></div></div>`;
       }
       if (b.type === 'figure') {
-        return `<figure class="figure-card"><img src="${esc(b.src)}" alt="${esc(b.alt || b.caption || '')}" loading="eager" data-action="zoom" data-caption="${esc(b.caption || '')}" /><figcaption class="figure-caption"><span>${esc(b.caption || '')}</span><span class="zoom-hint">点击放大</span></figcaption></figure>`;
+        return `<figure class="figure-card"><img src="${esc(b.src)}"${imageSizeAttrs(b.src)} alt="${esc(b.alt || b.caption || '')}" loading="eager" fetchpriority="high" decoding="async" data-action="zoom" data-caption="${esc(b.caption || '')}" /><figcaption class="figure-caption"><span>${esc(b.caption || '')}</span><span class="zoom-hint">点击放大</span></figcaption></figure>`;
       }
       return '';
     }).join('');
@@ -644,7 +649,7 @@
     const filters = groups.map((g) => `<button class="filter ${g === atlasFilter ? 'active' : ''}" type="button" data-filter="${esc(g)}">${esc(g)}</button>`).join('');
     const cards = ATLAS.filter((d) => atlasFilter === '全部' || d.group === atlasFilter).map((d) => `
       <button class="atlas-card" type="button" data-action="open-atlas" data-id="${d.id}">
-        <span class="atlas-thumb"><img src="${esc(d.image)}" alt="${esc(d.title)}示例" loading="lazy"><span class="atlas-group">${esc(d.group)}</span></span>
+        <span class="atlas-thumb"><img src="${esc(d.image)}"${imageSizeAttrs(d.image)} alt="${esc(d.title)}示例" loading="lazy"><span class="atlas-group">${esc(d.group)}</span></span>
         <span class="atlas-card-body"><span class="atlas-title">${esc(d.title)}</span><span class="atlas-purpose">${esc(d.purpose)}</span><span class="atlas-card-foot"><span>${esc(d.chapter)}</span><span>看图元 →</span></span></span>
       </button>`).join('');
     main.innerHTML = `<div class="view atlas-page">
@@ -955,7 +960,7 @@
   }
 
   function openImage(src, caption) {
-    openModal(`<button class="modal-close" type="button" data-action="close-modal" aria-label="关闭">×</button><img class="modal-image" src="${esc(src)}" alt="${esc(caption || '图示')}"><p class="modal-title" style="font-size:20px">${esc(caption || '放大查看')}</p><p class="modal-sub">按 Esc 或点击空白处关闭。</p>`);
+    openModal(`<button class="modal-close" type="button" data-action="close-modal" aria-label="关闭">×</button><img class="modal-image" src="${esc(src)}"${imageSizeAttrs(src)} alt="${esc(caption || '图示')}" loading="eager" decoding="async"><p class="modal-title" style="font-size:20px">${esc(caption || '放大查看')}</p><p class="modal-sub">按 Esc 或点击空白处关闭。</p>`);
   }
 
   function chapterIdForLabel(label) {
@@ -969,7 +974,7 @@
     const chapterId = chapterIdForLabel(d.chapter);
     const rows = d.elements.map((r) => `<tr><td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
     openModal(`<button class="modal-close" type="button" data-action="close-modal" aria-label="关闭">×</button>
-      <img class="modal-image" src="${esc(d.image)}" alt="${esc(d.title)}示例">
+      <img class="modal-image" src="${esc(d.image)}"${imageSizeAttrs(d.image)} alt="${esc(d.title)}示例" loading="eager" decoding="async">
       <p class="modal-title">${esc(d.title)}</p>
       <p class="modal-sub">${esc(d.purpose)} · ${esc(d.chapter)}</p>
       <div class="modal-section"><h3>图元表</h3><table class="modal-table"><thead><tr><th>图元</th><th>画法</th><th>含义 / 注意</th></tr></thead><tbody>${rows}</tbody></table></div>

@@ -48,6 +48,28 @@ const { chromium } = require('playwright');
   if (paperCoverage.missingChapters.length) throw new Error('paper questions reference unknown chapters: ' + paperCoverage.missingChapters.join(', '));
   if (paperCoverage.coveredChapters !== 12) throw new Error('expected paper questions to cover 12 chapters, got ' + paperCoverage.coveredChapters);
   if (paperCoverage.levels.length !== 4) throw new Error('expected 4 paper mastery levels, got ' + paperCoverage.levels.join(', '));
+  const imageCoverage = await page.evaluate(() => {
+    const refs = new Set(['assets/img/cover.webp']);
+    for (const m of MODULES) {
+      for (const s of m.steps) {
+        for (const b of (s.blocks || [])) {
+          if (b.type === 'figure') refs.add(b.src);
+        }
+      }
+    }
+    for (const d of ATLAS) refs.add(d.image);
+    const sources = [...refs];
+    return {
+      sources: sources.length,
+      nonWebp: sources.filter((src) => !src.endsWith('.webp')),
+      unsized: sources.filter((src) => !IMAGE_SIZES[src]),
+      unusedSizes: Object.keys(IMAGE_SIZES).filter((src) => !refs.has(src))
+    };
+  });
+  console.log('image coverage:', JSON.stringify(imageCoverage));
+  if (imageCoverage.nonWebp.length) throw new Error('image references are not WebP: ' + imageCoverage.nonWebp.join(', '));
+  if (imageCoverage.unsized.length) throw new Error('image references missing dimensions: ' + imageCoverage.unsized.join(', '));
+  if (imageCoverage.unusedSizes.length) throw new Error('unused image size entries: ' + imageCoverage.unusedSizes.join(', '));
   for (const m of quizzes) {
     await page.goto('http://127.0.0.1:8123/#/lesson/' + m.id + '/3');
     await page.waitForSelector('.quiz');

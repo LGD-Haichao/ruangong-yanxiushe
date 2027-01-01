@@ -34,6 +34,14 @@ const { chromium } = require('playwright');
   if (!theme.background.includes('0, 47, 167')) throw new Error('Klein blue body gradient is missing');
   if (theme.footerLinks < 4) throw new Error('footer links are missing');
   if (theme.sideLinks < 1) throw new Error('sidebar license link is missing');
+  const homeImages = await page.locator('img').evaluateAll((list) => list.map((im) => ({
+    width: im.getAttribute('width'),
+    height: im.getAttribute('height'),
+    loading: im.getAttribute('loading')
+  })));
+  console.log('home images:', homeImages.length, 'with dimensions:', homeImages.filter((im) => im.width && im.height).length);
+  if (!homeImages.length || homeImages.some((im) => !im.width || !im.height)) throw new Error('home images must declare width and height');
+  if (homeImages.some((im) => im.loading !== 'eager')) throw new Error('home images must load eagerly');
 
   // 结课重点页
   await page.goto(base + '#/summary');
@@ -92,8 +100,13 @@ const { chromium } = require('playwright');
   // 图鉴弹窗
   await page.goto(base + '#/atlas');
   await page.waitForSelector('.atlas-card');
+  const atlasImages = await page.locator('img').evaluateAll((list) => list.map((im) => ({ width: im.getAttribute('width'), height: im.getAttribute('height') })));
+  if (atlasImages.length < 9 || atlasImages.some((im) => !im.width || !im.height)) throw new Error('atlas images must declare width and height');
   await page.locator('.atlas-card').first().click();
   await page.waitForSelector('.modal-dialog .modal-table');
+  const modalImage = await page.locator('.modal-dialog .modal-image').evaluate((im) => ({ width: im.getAttribute('width'), height: im.getAttribute('height'), loading: im.getAttribute('loading') }));
+  if (!modalImage.width || !modalImage.height) throw new Error('zoomed image must declare width and height');
+  if (modalImage.loading !== 'eager') throw new Error('zoomed image must load eagerly');
   console.log('atlas modal title:', await page.locator('.modal-title').textContent());
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);

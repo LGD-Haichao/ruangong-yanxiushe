@@ -7,6 +7,33 @@ const COURSE = {
   meta: ['12 章主课', '4 步学习法', '60 道章节小测', '15 道期末模拟']
 };
 
+// 图片的原始像素尺寸，渲染时写入 width 和 height，避免加载时版面跳动。
+const IMAGE_SIZES = {
+  'assets/img/01-usecase.webp': [2305, 1456],
+  'assets/img/02-activity.webp': [2305, 1456],
+  'assets/img/03-class.webp': [2305, 1456],
+  'assets/img/04-sequence.webp': [2305, 1456],
+  'assets/img/05-state.webp': [2305, 1456],
+  'assets/img/06-dfd.webp': [2305, 1456],
+  'assets/img/07-cfg.webp': [2305, 1456],
+  'assets/img/08-network.webp': [2305, 1456],
+  'assets/img/09-gantt.webp': [2305, 1456],
+  'assets/img/10-se-map.webp': [2305, 1456],
+  'assets/img/11-lifecycle.webp': [2305, 1456],
+  'assets/img/12-process-select.webp': [2305, 1456],
+  'assets/img/13-requirements-trace.webp': [2305, 1456],
+  'assets/img/14-architecture-views.webp': [2305, 1456],
+  'assets/img/15-bce.webp': [2305, 1456],
+  'assets/img/16-forward-reverse.webp': [2305, 1456],
+  'assets/img/17-ns-chart.webp': [2305, 1456],
+  'assets/img/18-strategy.webp': [2305, 1456],
+  'assets/img/19-mda.webp': [2305, 1456],
+  'assets/img/20-test-v.webp': [2305, 1456],
+  'assets/img/21-earned-value.webp': [2305, 1456],
+  'assets/img/22-cmmi.webp': [2305, 1456],
+  'assets/img/cover.webp': [1760, 1142]
+};
+
 const PHASES = [
   { name: '基础与过程', note: '先看全局', ids: ['ch1', 'ch2'] },
   { name: '需求与设计', note: '把问题变成模型', ids: ['ch3', 'ch4', 'ch5'] },
@@ -44,7 +71,7 @@ const MODULES = [
           { type: 'heading', text: '工程化应对' },
           { type: 'list', title: '把危机表现对到工程做法', ordered: true, items: ['超预算、超期限：先做可行性分析和项目计划，把工作分解、估算、进度和成本控制放到项目早期。', '质量差、用户不满意：让涉众参与需求确认，在阶段末评审，用测试和验收检查结果。', '开发过程难以介入和管理：定义过程、角色、交付物和基线，用变更控制约束修改。', '代码难以维护：重视架构和详细设计，保留文档，统一编码规范，用配置管理记录版本。'] },
           { type: 'callout', tone: 'warn', title: '技术和管理要一起做', text: '软件工程同时研究技术和管理。只换更好的语言或框架，解决不了需求不清、计划失真和评审缺失的问题；反过来，只加会议和文档，也不能替代可靠的技术方法。' },
-          { type: 'figure', src: 'assets/img/10-se-map.png', caption: '软件工程概述知识地图：软件危机推动工程化，方法、工具、过程三要素支撑开发，面向对象方法隔离变化，软件工程 3.0 把 AI 纳入生命周期。', alt: '软件工程概述知识地图' }
+          { type: 'figure', src: 'assets/img/10-se-map.webp', caption: '软件工程概述知识地图：软件危机推动工程化，方法、工具、过程三要素支撑开发，面向对象方法隔离变化，软件工程 3.0 把 AI 纳入生命周期。', alt: '软件工程概述知识地图' }
         ]
       },
       {
@@ -137,7 +164,7 @@ const MODULES = [
           { type: 'heading', text: '三时期六阶段' },
           { type: 'p', text: '软件生命周期分为三个时期、六个阶段。软件定义时期包括可行性分析与开发计划、需求分析，回答“做不做、做什么”；软件开发时期包括软件设计、编码、软件测试；运行维护时期是软件投入使用后的修改与完善，持续时间最长。' },
           { type: 'p', text: '每个阶段都有交付物。可行性分析从技术、经济、社会三方面判断项目是否值得投入，输出可行性报告和开发计划；需求分析输出需求规格说明书；设计输出概要设计说明书和详细设计说明书；编码输出程序；测试输出测试用例、记录和报告；维护留下变更记录。阶段之间的评审就是对上一阶段交付物的检查。' },
-          { type: 'figure', src: 'assets/img/11-lifecycle.png', caption: '软件生命周期的三时期六阶段：软件定义回答做不做、做什么，软件开发回答怎么做、做得对不对，运行维护负责投入运行后的修改与完善。', alt: '软件生命周期三时期六阶段' },
+          { type: 'figure', src: 'assets/img/11-lifecycle.webp', caption: '软件生命周期的三时期六阶段：软件定义回答做不做、做什么，软件开发回答怎么做、做得对不对，运行维护负责投入运行后的修改与完善。', alt: '软件生命周期三时期六阶段' },
           { type: 'callout', tone: 'tip', title: '框架和过程的关系', text: '生命周期模型决定阶段和总体顺序，软件过程决定每个阶段里的活动、角色、评审和交付物。同一模型下，不同项目可以裁剪出不同的过程，裁剪要保留质量要求的底线。' }
         ]
       },
@@ -174,7 +201,7 @@ const MODULES = [
         blocks: [
           { type: 'heading', text: '按条件选模型' },
           { type: 'list', title: '拿到场景，按五步选模型', ordered: true, items: ['需求稳定吗？稳定、安全关键、合规严格，优先瀑布。', '需求模糊、需要验证市场吗？先原型，再迭代。', '功能较明确，但希望分批上线吗？用增量。', '项目大、风险高、需要客户反复评估吗？用螺旋。', '团队和客户能配合到什么程度？高风险项目需要客户参与评估，敏捷需要业务代表持续参与，安全关键项目要预留评审和文档时间。'] },
-          { type: 'figure', src: 'assets/img/12-process-select.png', caption: '过程模型选择地图：先看需求是否稳定，再看风险、交付节奏和团队配合程度；模型可以组合使用，选择后仍要按项目裁剪过程。', alt: '过程模型选择地图' },
+          { type: 'figure', src: 'assets/img/12-process-select.webp', caption: '过程模型选择地图：先看需求是否稳定，再看风险、交付节奏和团队配合程度；模型可以组合使用，选择后仍要按项目裁剪过程。', alt: '过程模型选择地图' },
           { type: 'callout', tone: 'exam', title: '课件课堂练习：三个场景', text: '航空飞控：安全关键、需求稳定、合规严格，优先瀑布；创业团队的新 App：需求模糊、需要快速试错，先用快速原型，再迭代；大型企业内部系统：功能较明确、可以分批上线，用增量模型。' },
           { type: 'heading', text: '组合与裁剪' },
           { type: 'p', text: '真实的项目很少从头到尾只用一种模型。总体可以用增量或迭代，探索性功能先用原型验证，风险最高的部分单独做风险分析和原型，交付阶段用 CI/CD 流水线保证每次提交可构建、可测试、可回退。选择模型的理由、约束和调整条件应该写进项目计划。' },
@@ -285,13 +312,13 @@ const MODULES = [
         title: '把文字变成模型',
         blocks: [
           { type: 'heading', text: '三张图，三种角度' },
-          { type: 'figure', src: 'assets/img/01-usecase.png', caption: '用例图：角色在系统边界外，用例在边界内，include/extend 用虚线箭头。', alt: '用例图示例' },
-          { type: 'figure', src: 'assets/img/02-activity.png', caption: '活动图：把用例基本流和备选流展开为动作、判断和泳道。', alt: '活动图示例' },
-          { type: 'figure', src: 'assets/img/06-dfd.png', caption: '数据流图：0 级突出源点终点，I 级细化处理 1，父子图保持平衡。', alt: '数据流图示例' },
+          { type: 'figure', src: 'assets/img/01-usecase.webp', caption: '用例图：角色在系统边界外，用例在边界内，include/extend 用虚线箭头。', alt: '用例图示例' },
+          { type: 'figure', src: 'assets/img/02-activity.webp', caption: '活动图：把用例基本流和备选流展开为动作、判断和泳道。', alt: '活动图示例' },
+          { type: 'figure', src: 'assets/img/06-dfd.webp', caption: '数据流图：0 级突出源点终点，I 级细化处理 1，父子图保持平衡。', alt: '数据流图示例' },
           { type: 'heading', text: '一条建模路径' },
           { type: 'list', title: '一条可操作的路径', ordered: true, items: ['列涉众，写系统目标，给每个目标一个验证标准。', '从五个切入点识别用例，写用例规约。', '用活动图细化基本流和备选流，导出可验证需求条目。', '用 RTM 把需求关联到设计、代码和测试。'] },
           { type: 'heading', text: '需求跟踪链与 RTM' },
-          { type: 'figure', src: 'assets/img/13-requirements-trace.png', caption: '需求跟踪矩阵的跟踪链：前向跟踪从目标、需求追到设计、代码和测试，反向跟踪从代码和测试用例回溯需求来源，变更时沿链接检查受影响制品。', alt: '需求跟踪矩阵的跟踪链' },
+          { type: 'figure', src: 'assets/img/13-requirements-trace.webp', caption: '需求跟踪矩阵的跟踪链：前向跟踪从目标、需求追到设计、代码和测试，反向跟踪从代码和测试用例回溯需求来源，变更时沿链接检查受影响制品。', alt: '需求跟踪矩阵的跟踪链' },
           { type: 'p', text: '需求跟踪要持续回答三个问题：需求来自哪里，由哪些制品实现和验证，变更会影响什么。前向跟踪从业务目标、用户需求、系统需求一直跟到设计元素、代码模块和测试用例，用来发现漏实现或漏验证；反向跟踪从代码和测试用例回溯需求来源，用来识别没有依据的功能和测试。RTM 记录需求来源、优先级、设计元素、代码模块、测试用例、状态和负责人，关联一般是多对多。矩阵里的链接不能证明需求已经正确实现，还要结合评审、测试和验收证据。' },
           { type: 'p', text: '以“项目任务管理”为例，业务目标“统一管理项目及其层次结构”可以追到需求条目“项目任务添加”、用例“添加任务”，再追到类 ProjectTask、方法 addTask 和测试用例“添加任务后任务列表增加一条”。修改这项需求时，沿这些链接就能找到需要同步修改的设计、代码、测试和负责人。' },
           { type: 'callout', tone: 'ai', title: 'AI 视角', text: 'AI 需求草稿常出现三类问题：涉众遗漏、事件流分支不完整、业务术语不准确。评审要回到涉众框架、数据字典和用例规约模板。' }
@@ -360,7 +387,7 @@ const MODULES = [
           ]},
           { type: 'heading', text: '项目系统里的四个视图' },
           { type: 'p', text: '以项目管理系统为例：逻辑视图是项目、任务、员工等领域类及其关系；开发视图是 GUI、业务管理、DAO 的包和模块，以及它们之间的依赖；进程视图描述界面、业务对象和数据库连接在运行时的并发与性能；物理视图描述客户端、应用服务器和数据库部署在哪些机器上；场景视图用“修改项目工作量”这样的用例把四个视图串起来。' },
-          { type: 'figure', src: 'assets/img/14-architecture-views.png', caption: '4+1 视图模型：逻辑、开发、进程、物理四个视图分别回答不同问题，场景视图用重要用例把四个视图联系起来。', alt: '4+1 视图模型' },
+          { type: 'figure', src: 'assets/img/14-architecture-views.webp', caption: '4+1 视图模型：逻辑、开发、进程、物理四个视图分别回答不同问题，场景视图用重要用例把四个视图联系起来。', alt: '4+1 视图模型' },
           { type: 'heading', text: '端口、角色与风格' },
           { type: 'p', text: '以项目状态查询为例：界面构件有一个“查询请求”端口，业务管理构件有一个“查询服务”端口；过程调用这个连接件上的调用者角色和服务提供者角色，分别要求接入端口满足约定。只要端口和角色约定不变，业务管理构件的内部实现变化就不影响界面构件。' },
           { type: 'compare', title: '常见架构风格速查', headers: ['风格', '构件与连接件', '适用与限制'], rows: [
@@ -459,7 +486,7 @@ const MODULES = [
           { type: 'heading', text: '聚合、组合怎么判' },
           { type: 'list', title: '判断聚合与组合的三问', ordered: true, items: ['部分脱离整体还有独立业务意义吗？', '整体销毁时，部分是否一起销毁？', '部分可以同时属于多个整体吗？'] },
           { type: 'heading', text: '三类职责的协作示例' },
-          { type: 'figure', src: 'assets/img/15-bce.png', caption: '三类职责示例：界面类 ProjectMask 接收用户输入，控制类 GUIControl 协调用例，实体类 Project 和 ProjectTask 承载业务数据；管理类 ProjectMan 管理同类项目对象。', alt: '边界类、控制类和实体类的职责' },
+          { type: 'figure', src: 'assets/img/15-bce.webp', caption: '三类职责示例：界面类 ProjectMask 接收用户输入，控制类 GUIControl 协调用例，实体类 Project 和 ProjectTask 承载业务数据；管理类 ProjectMan 管理同类项目对象。', alt: '边界类、控制类和实体类的职责' },
           { type: 'callout', tone: 'tip', title: '判断口诀', text: '“是/否/是”是聚合；“否/是/否”是组合；语义不明确时用普通关联。' }
         ]
       },
@@ -468,8 +495,8 @@ const MODULES = [
         title: '用图验证职责',
         blocks: [
           { type: 'heading', text: '图上的类与顺序图' },
-          { type: 'figure', src: 'assets/img/03-class.png', caption: '类图：ProjectComponent 是抽象父类，Project 与 ProjectTask 是组合，Project 与 Employee 是聚合，ProjectTask 与 Employee 是关联。', alt: '项目管理系统类图' },
-          { type: 'figure', src: 'assets/img/04-sequence.png', caption: '顺序图：一次修改工作量场景中，GUI、管理类、项目、任务按时间顺序交互，alt 分出成功与失败。', alt: '修改工作量顺序图' },
+          { type: 'figure', src: 'assets/img/03-class.webp', caption: '类图：ProjectComponent 是抽象父类，Project 与 ProjectTask 是组合，Project 与 Employee 是聚合，ProjectTask 与 Employee 是关联。', alt: '项目管理系统类图' },
+          { type: 'figure', src: 'assets/img/04-sequence.webp', caption: '顺序图：一次修改工作量场景中，GUI、管理类、项目、任务按时间顺序交互，alt 分出成功与失败。', alt: '修改工作量顺序图' },
           { type: 'heading', text: '怎么读顺序图' },
           { type: 'p', text: '顺序图从上到下表示时间，横向排列参与交互的对象。对象下方虚线是生命线，细长矩形是激活期；同步消息用实心三角箭头表示调用并等待返回，异步消息用开放箭头表示不等待；alt 表示多分支，opt 表示可选，loop 表示循环；新建对象画在较低位置，删除对象用 × 标记。' },
           { type: 'list', title: '用顺序图检查类图的四个问题', ordered: true, items: ['每条消息是否有明确的接收对象和方法？', '接收对象是否拥有执行该方法所需的数据？', '返回结果和异常路径是否考虑？', '新对象由谁创建、何时销毁，职责是否落在合适的类上？'] },
@@ -519,7 +546,7 @@ const MODULES = [
           { type: 'p', text: 'CASE（计算机辅助软件工程）工具支持开发过程中的活动：建模工具维护类图，代码生成器按规则生成实例变量、getter/setter 和类框架，IDE 直接解析代码结构并把修改同步回模型。正向工程生成的通常只是骨架，开发者还要补业务方法；逆向工程把代码中的新增字段、方法和关系提取回模型。AI 代码助手根据自然语言和上下文生成候选实现，模型和转换规则从“编写依据”变成了“评审依据”。' },
           { type: 'heading', text: '生成前要补齐的信息' },
           { type: 'list', title: '生成代码前要补齐的信息', ordered: false, items: ['属性和实例变量的类型，包括集合里的元素类型。', '方法名、参数类型、返回值类型和可能抛出的异常。', '关联的类型是普通关联、聚合、组合还是依赖，以及多重性和导航方向。', '角色名、派生属性，以及哪些业务方法必须留在类内部。'] },
-          { type: 'figure', src: 'assets/img/16-forward-reverse.png', caption: '正向工程把类图转成代码骨架，逆向工程把代码变更同步回模型；CASE 工具、IDE 解析和 AI 助手都在这条回路上工作，模型与代码需要持续保持一致。', alt: '正向工程与逆向工程' },
+          { type: 'figure', src: 'assets/img/16-forward-reverse.webp', caption: '正向工程把类图转成代码骨架，逆向工程把代码变更同步回模型；CASE 工具、IDE 解析和 AI 助手都在这条回路上工作，模型与代码需要持续保持一致。', alt: '正向工程与逆向工程' },
           { type: 'callout', tone: 'tip', title: '模型不完整就别急着生成', text: '缺少类型、导航方向或多重性时，生成器只能猜测；补全模型后再生成，代码才容易评审，也才能通过逆向工程保持设计与实现一致。' }
         ]
       },
@@ -635,7 +662,7 @@ const MODULES = [
           { type: 'p', text: '判定树是判定表的变种：内部节点是一次条件测试，分支是取值，叶子是动作。条件多时判定树更直观，但检查条件组合是否完整不如判定表方便。PDL 用结构化的程序语言描述算法，借用了 if、while 等语法，同时大量使用自然语言，它不能直接编译运行，适合作为编码前的说明。' },
           { type: 'list', title: '判定表的四个部分', ordered: true, items: ['条件列表：每个条件对应一个变量、关系或预测', '条件组合：列出各种取值的所有组合', '动作列表：要执行的过程或操作', '动作入口：条件组合与动作的对应，一列一条规则'] },
           { type: 'p', text: '课件的工厂维修例子：功率大于 50 马力或运行 10 年以上，送专业维修公司；功率小于 20 马力且有维修记录，在本车间维修；其余送本厂维修中心。把每个条件的所有取值组合列出来，再把动作相同的列合并，就能得到化简后的判定表。' },
-          { type: 'figure', src: 'assets/img/17-ns-chart.png', caption: '盒图（N-S 图）的三种基本控制结构：顺序、选择、循环；语句限制在封闭盒内，没有控制流箭头，便于检查设计是否符合结构化。', alt: '盒图的三种基本控制结构' },
+          { type: 'figure', src: 'assets/img/17-ns-chart.webp', caption: '盒图（N-S 图）的三种基本控制结构：顺序、选择、循环；语句限制在封闭盒内，没有控制流箭头，便于检查设计是否符合结构化。', alt: '盒图的三种基本控制结构' },
           { type: 'callout', tone: 'tip', title: '一个时间点', text: '状态转换的动作在目标状态 entry 之前执行；entry 在进入状态时执行，do 在保持状态期间执行，exit 在离开状态时执行。' }
         ]
       },
@@ -644,7 +671,7 @@ const MODULES = [
         title: '从状态图到代码，从判定表到规则',
         blocks: [
           { type: 'heading', text: '状态图的结构与扩展' },
-          { type: 'figure', src: 'assets/img/05-state.png', caption: '订单状态图：待支付、履约中（已支付、已发货）、退款中、已完成、已取消；entry/do/exit 写在状态框内。', alt: '订单生命周期状态图' },
+          { type: 'figure', src: 'assets/img/05-state.webp', caption: '订单状态图：待支付、履约中（已支付、已发货）、退款中、已完成、已取消；entry/do/exit 写在状态框内。', alt: '订单生命周期状态图' },
           { type: 'p', text: '状态图还可以扩展。复合状态把若干子状态收进一个状态，多个子状态共享的事件和转换只画一条；并行状态用两条正交的子状态图表示互不依赖的状态组合，例如显示格式和计时方式。并行状态的三条规则：事件在两个子状态图中都需处理时，为两个子状态分别建立转换；复合状态出发的转换要在所有子状态都结束时才触发；一个子状态图的分支导致离开复合状态时，所有子状态都要结束。历史状态用于记住离开某个复合状态前所处的子状态，便于返回；对象的初始状态由初始伪状态表示，历史状态不表示初始状态。' },
           { type: 'heading', text: '哪些类值得画状态图' },
           { type: 'p', text: '不是所有类都值得画状态图。无状态对象的方法返回值不依赖实例变量，例如修改员工姓名，这类类只有一个中心状态，画状态图意义不大；有状态对象的行为依赖内部状态，例如远程连接先建立连接才能传输数据，才需要用状态图描述何时允许调用哪些方法。' },
@@ -748,7 +775,7 @@ const MODULES = [
           { type: 'p', text: '例子：Client.totalPrice 用 instanceof 判断每种零件，新增零件就要改 Client，违反 OCP 和 DIP；用 PricePolicy 策略模式把折扣从零件属性中分离，运行时动态对应。' },
           { type: 'heading', text: '重构步骤' },
           { type: 'list', title: '一次策略模式重构的步骤', ordered: true, items: ['找到反复变化的地方，例如折扣算法或排序算法。', '定义策略接口，把变化的行为抽成方法。', '为每种算法写实现类，保持原有行为。', '让上下文持有接口，通过构造或 setter 注入具体策略。', '删除原来的 if/else 或 instanceof 分支，用测试确认行为不变。'] },
-          { type: 'figure', src: 'assets/img/18-strategy.png', caption: '策略模式：上下文只依赖 PricePolicy 接口，具体策略可以互换；新增折扣只需新增策略类，属于对扩展开放、对修改封闭。', alt: '策略模式结构图' },
+          { type: 'figure', src: 'assets/img/18-strategy.webp', caption: '策略模式：上下文只依赖 PricePolicy 接口，具体策略可以互换；新增折扣只需新增策略类，属于对扩展开放、对修改封闭。', alt: '策略模式结构图' },
           { type: 'heading', text: '模式之间的区别' },
           { type: 'p', text: '状态模式和策略模式的结构相似，区别在意图：策略模式让调用者选择算法，算法之间通常可以互换；状态模式让对象在内部状态变化时自动切换行为，状态之间的转换由对象自己管理。观察者模式解决主题和多个订阅者之间的一对多通知，适合事件和界面刷新；装饰模式在不改变接口的前提下动态叠加功能，门面模式为子系统提供统一入口，代理模式控制对真实对象的访问。' },
           { type: 'p', text: '消息链 this.getSelectedProject().getTask(i).setCompletePct(50) 让 ProjectMan 了解过多对象；把行为委托给拥有信息的 Project，体现信息专家和低耦合。' },
@@ -859,7 +886,7 @@ const MODULES = [
           ]},
           { type: 'heading', text: 'PowerDesigner 与 MDA' },
           { type: 'p', text: '课件用 PowerDesigner 的数据库设计说明 MDA：CDM、LDM 与具体数据库平台无关，字段类型也是中立类型；PDM 才落到具体平台（如 Oracle 10g），最后的数据库代码对应 Coding。MDA 的模型转换由工具完成，OMG 用 MOF 等规范描述模型和转换规则的语义。' },
-          { type: 'figure', src: 'assets/img/19-mda.png', caption: 'MDA 的层次与数据库设计中的对应：CIM（CDM）→ PIM（LDM）→ PSM（PDM）→ Coding（数据库代码），越往下越接近具体平台。', alt: 'MDA 的层次与数据库设计对应' },
+          { type: 'figure', src: 'assets/img/19-mda.webp', caption: 'MDA 的层次与数据库设计中的对应：CIM（CDM）→ PIM（LDM）→ PSM（PDM）→ Coding（数据库代码），越往下越接近具体平台。', alt: 'MDA 的层次与数据库设计对应' },
           { type: 'p', text: 'MDA 描述的软件开发生命周期和传统生命周期没有本质区别，变化在于模型成为开发的主要输入，转换由工具按规则完成。CIM 关注业务环境和需求，PIM 关注系统结构但不依赖平台，PSM 加入具体平台细节，Coding 才生成特定平台代码。模型转换规则需要正式定义，转换结果也要检查是否保留了原模型的语义。' },
           { type: 'heading', text: '开源治理' },
           { type: 'p', text: '使用开源软件时，治理同时要看许可证和依赖链。Open 不等于 Free：开源软件可能带有使用、修改和再分发的许可条件；一个组件的漏洞也可能沿依赖传播。SCA 的漏洞预警和许可证兼容性报告，是选型和升级前的检查依据。' },
@@ -907,7 +934,7 @@ const MODULES = [
           { type: 'p', text: 'V 模型把单元测试、集成测试、系统测试、验收测试与开发阶段对应；白盒看内部结构，灰盒看单元间关系，黑盒看外部行为。' },
           { type: 'heading', text: '测试能证明什么' },
           { type: 'p', text: '测试用例要来自需求规格，不能从代码反推预期结果；测试通过只能说明这组用例没有发现缺陷，不能证明系统没有缺陷。穷举所有输入和执行路径通常不可行，测试设计的目标是用有限的用例覆盖风险最高的等价类、边界、分支和交互路径，并保留可重复执行的回归测试集。' },
-          { type: 'figure', src: 'assets/img/20-test-v.png', caption: '软件测试 V 模型：需求分析对应验收测试，概要设计对应系统测试，详细设计对应集成测试，编码对应单元测试；测试左移要求在开发早期就考虑可测试性。', alt: '软件测试 V 模型' },
+          { type: 'figure', src: 'assets/img/20-test-v.webp', caption: '软件测试 V 模型：需求分析对应验收测试，概要设计对应系统测试，详细设计对应集成测试，编码对应单元测试；测试左移要求在开发早期就考虑可测试性。', alt: '软件测试 V 模型' },
           { type: 'heading', text: '白盒、灰盒、黑盒' },
           { type: 'p', text: '白盒测试关注程序内部结构和控制流，通常对应单元测试；灰盒测试关注单元之间的关系和接口，常用于集成测试；黑盒测试关注输入输出和外部行为，常用于系统测试和验收测试。单元测试由开发者按规范执行，集成测试关注类之间的交互，系统测试检查完整系统与外部接口，验收测试由客户主导，在用户现场用真实数据验证。' },
           { type: 'p', text: '除功能测试外，还包括性能、安全、安装、配置、界面、容量等非功能测试。性能测试要模拟实际用户负载，观察响应时间、最大并发、资源占用和处理精度，压力测试和负载测试通常配合使用。回归测试在增量开发中重新执行上一轮的测试用例，确认新变更没有引入新缺陷，持续集成工具可以自动完成这项检查。' }
@@ -948,7 +975,7 @@ const MODULES = [
         title: '从代码到用例',
         blocks: [
           { type: 'heading', text: '控制流图与基本路径' },
-          { type: 'figure', src: 'assets/img/07-cfg.png', caption: '控制流图：x < 0 || x > 100 拆成两个判定；E=10、N=8，V(G)=4，对应 4 条独立路径。', alt: 'classify 控制流图' },
+          { type: 'figure', src: 'assets/img/07-cfg.webp', caption: '控制流图：x < 0 || x > 100 拆成两个判定；E=10、N=8，V(G)=4，对应 4 条独立路径。', alt: 'classify 控制流图' },
           { type: 'heading', text: '用例设计步骤' },
           { type: 'list', title: '等价类与边界值怎么做', ordered: true, items: ['划有效类和无效类，检查完备且不相交。', '有效类尽量合并覆盖；无效类每个单独一个用例。', '补边界点和边界附近的值，注意类型极值和浮点间隔。'] },
           { type: 'list', title: '基本路径测试怎么做', ordered: true, items: ['画控制流图，合并顺序节点。', '算 V(G)，导出独立路径条数。', '为每条独立路径设计输入和预期输出。'] },
@@ -1038,11 +1065,11 @@ const MODULES = [
         title: '把计划画出来，把偏差算出来',
         blocks: [
           { type: 'heading', text: '网络图与甘特图' },
-          { type: 'figure', src: 'assets/img/08-network.png', caption: '工程网络图：节点是工作包，箭线是依赖，红色是关键路径 A-B-C-D-E，总工期 18 天。', alt: '软件升级项目工程网络图' },
-          { type: 'figure', src: 'assets/img/09-gantt.png', caption: '甘特图：第 0～18 天，任务条、完成比例、依赖箭头、第 7 天设计评审里程碑、第 10 天今天线。', alt: '软件升级项目甘特图' },
+          { type: 'figure', src: 'assets/img/08-network.webp', caption: '工程网络图：节点是工作包，箭线是依赖，红色是关键路径 A-B-C-D-E，总工期 18 天。', alt: '软件升级项目工程网络图' },
+          { type: 'figure', src: 'assets/img/09-gantt.webp', caption: '甘特图：第 0～18 天，任务条、完成比例、依赖箭头、第 7 天设计评审里程碑、第 10 天今天线。', alt: '软件升级项目甘特图' },
           { type: 'heading', text: '挣值例题' },
           { type: 'p', text: '课件例题：T1 全部完成，T2 完成一半，T3 刚开始，T4 未开始。按 50/50 规则 BCWP=2000+800+500+0=3300，SPI=1.06，CPI=1.12；按 0/100 规则 BCWP=2000，SPI=0.68，CPI=0.69。' },
-          { type: 'figure', src: 'assets/img/21-earned-value.png', caption: '挣值分析曲线：BCWS 是计划价值，BCWP 是已完成工作的预算价值，ACWP 是实际成本；SV、CV、SPI、CPI 从曲线之间的差距读出。', alt: '挣值分析曲线' },
+          { type: 'figure', src: 'assets/img/21-earned-value.webp', caption: '挣值分析曲线：BCWS 是计划价值，BCWP 是已完成工作的预算价值，ACWP 是实际成本；SV、CV、SPI、CPI 从曲线之间的差距读出。', alt: '挣值分析曲线' },
           { type: 'heading', text: '质量、风险与 AI' },
           { type: 'p', text: '质量保证和质量控制不是同一件事。质量保证关注过程，通过质量计划、标准、审核、度量和报告向管理层提供信任，目的是让缺陷在产生之前就被预防；质量控制关注阶段成果，通过技术评审和测试发现并消除缺陷。质量控制的结果又为质量保证提供依据，两者要配合使用。' },
           { type: 'list', title: '风险管理的基本步骤', ordered: true, items: ['风险识别：找出开发过程和产品中可能出问题的地方。', '风险分析：估算每个风险发生的可能性和破坏程度，按乘积排序。', '风险应对：对高风险制定规避、转移、减轻或接受的计划。', '风险监控：跟踪触发条件，定期复查风险清单。'] },
@@ -1114,7 +1141,7 @@ const MODULES = [
             { term: '过程裁剪', def: '以组织过程为基础，按项目领域、规模、风险和约束调整活动、文档粒度和工具。' }
           ]},
           { type: 'list', title: '过程域的数量口径', items: ['四大类共 22 个过程域', '2～3 级有 18 个', '4～5 级有 4 个'] },
-          { type: 'figure', src: 'assets/img/22-cmmi.png', caption: 'CMMI 五个成熟度等级：初始级依赖个人，已管理级项目有计划有跟踪，已定义级使用组织标准过程并裁剪，已量化管理级用统计和量化方法，优化级持续改进。', alt: 'CMMI 五个成熟度等级' },
+          { type: 'figure', src: 'assets/img/22-cmmi.webp', caption: 'CMMI 五个成熟度等级：初始级依赖个人，已管理级项目有计划有跟踪，已定义级使用组织标准过程并裁剪，已量化管理级用统计和量化方法，优化级持续改进。', alt: 'CMMI 五个成熟度等级' },
           { type: 'p', text: '每个过程域有特定目标和通用目标，以及对应的特定实践和通用实践。特定目标描述这个过程的独特特征，通用目标关注制度化；达到特定目标需要把通用实践和特定实践都做好。过程域是做好某件事的一组目标与实践要求，不能把它理解成部门或一门课程。' },
           { type: 'p', text: '过程域分四大类共 22 个，2～3 级有 18 个，4～5 级有 4 个。已管理级侧重项目级的基本管理过程，已定义级要求组织级标准过程并在项目上裁剪，已量化管理级用统计和量化方法管理，优化级根据度量持续改进。' },
           { type: 'heading', text: 'PSP 与 TSP' },
@@ -1160,7 +1187,7 @@ const ATLAS = [
     group: '需求',
     chapter: '第3章',
     purpose: '谁能用系统做什么',
-    image: 'assets/img/01-usecase.png',
+    image: 'assets/img/01-usecase.webp',
     caption: '校园二手交易平台用例图',
     elements: [
       ['系统边界', '矩形框，框内写系统名', '框内是系统职责，框外是外部角色'],
@@ -1178,7 +1205,7 @@ const ATLAS = [
     group: '需求',
     chapter: '第3章',
     purpose: '流程按什么步骤走，谁负责',
-    image: 'assets/img/02-activity.png',
+    image: 'assets/img/02-activity.webp',
     caption: '卖家发布商品活动图',
     elements: [
       ['开始/结束', '实心圆 / 带外环的实心圆', '流程的起点与终点'],
@@ -1196,7 +1223,7 @@ const ATLAS = [
     group: '设计',
     chapter: '第5章',
     purpose: '系统里有哪些类，类之间什么关系',
-    image: 'assets/img/03-class.png',
+    image: 'assets/img/03-class.webp',
     caption: '项目管理系统核心类图',
     elements: [
       ['类框', '矩形，分名称、属性、方法三栏', '描述一个类'],
@@ -1214,7 +1241,7 @@ const ATLAS = [
     group: '设计',
     chapter: '第5章',
     purpose: '一次场景中对象按什么顺序发消息',
-    image: 'assets/img/04-sequence.png',
+    image: 'assets/img/04-sequence.webp',
     caption: '修改项目任务工作量顺序图',
     elements: [
       ['对象', '顶部矩形', '参与本次交互的对象'],
@@ -1232,7 +1259,7 @@ const ATLAS = [
     group: '设计',
     chapter: '第7章',
     purpose: '一个对象经历哪些状态，什么事件触发转换',
-    image: 'assets/img/05-state.png',
+    image: 'assets/img/05-state.webp',
     caption: '订单生命周期状态图',
     elements: [
       ['状态', '圆角矩形', '对象处于的一种稳定情形'],
@@ -1250,7 +1277,7 @@ const ATLAS = [
     group: '需求',
     chapter: '第3章',
     purpose: '数据从哪里来，经过什么加工，存到哪里',
-    image: 'assets/img/06-dfd.png',
+    image: 'assets/img/06-dfd.webp',
     caption: '出入库管理系统 0 级与 I 级数据流图',
     elements: [
       ['外部实体', '矩形', '数据的源点或终点'],
@@ -1268,7 +1295,7 @@ const ATLAS = [
     group: '测试',
     chapter: '第11章',
     purpose: '程序有哪些执行路径，V(G) 是多少',
-    image: 'assets/img/07-cfg.png',
+    image: 'assets/img/07-cfg.webp',
     caption: 'classify(int x) 控制流图',
     elements: [
       ['节点', '圆形或矩形，内写编号', '一条语句或一组顺序语句'],
@@ -1286,7 +1313,7 @@ const ATLAS = [
     group: '管理',
     chapter: '第12章',
     purpose: '任务谁先谁后，哪条路径决定工期',
-    image: 'assets/img/08-network.png',
+    image: 'assets/img/08-network.webp',
     caption: '软件升级项目工程网络图',
     elements: [
       ['工作包节点', '方框，写代号、名称、工期', '一个可安排的工作包'],
@@ -1304,7 +1331,7 @@ const ATLAS = [
     group: '管理',
     chapter: '第12章',
     purpose: '任务在日历上什么时候开始，完成了多少',
-    image: 'assets/img/09-gantt.png',
+    image: 'assets/img/09-gantt.webp',
     caption: '软件升级项目甘特图',
     elements: [
       ['任务行', '左侧文字，写代号和负责人', '与 WBS 工作包对应'],

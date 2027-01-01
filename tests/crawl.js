@@ -20,6 +20,22 @@ const { chromium } = require('playwright');
       }
       const imgs = await page.locator('img').evaluateAll((list) => list.map((im) => ({ src: im.getAttribute('src'), ok: im.complete && im.naturalWidth > 0 })));
       imgs.forEach((im) => { if (!im.ok) { badImages++; errors.push('image failed ' + im.src); } });
+      const imageAudit = await page.locator('img').evaluateAll((list) => list.map((im) => ({
+        src: im.getAttribute('src'),
+        width: Number(im.getAttribute('width')),
+        height: Number(im.getAttribute('height')),
+        naturalWidth: im.naturalWidth,
+        naturalHeight: im.naturalHeight,
+        loading: im.getAttribute('loading'),
+        fetchpriority: im.getAttribute('fetchpriority'),
+        inFigure: !!im.closest('.figure-card')
+      })));
+      const badSizeAttrs = imageAudit.filter((im) => im.width !== im.naturalWidth || im.height !== im.naturalHeight);
+      const badFormat = imageAudit.filter((im) => !im.src.endsWith('.webp'));
+      const badLoading = imageAudit.filter((im) => im.inFigure && (im.loading !== 'eager' || im.fetchpriority !== 'high'));
+      if (badSizeAttrs.length) errors.push(id + ' step ' + step + ' image size attrs mismatch ' + badSizeAttrs.map((im) => im.src).join(', '));
+      if (badFormat.length) errors.push(id + ' step ' + step + ' non-WebP image ' + badFormat.map((im) => im.src).join(', '));
+      if (badLoading.length) errors.push(id + ' step ' + step + ' figure not eager/high priority ' + badLoading.map((im) => im.src).join(', '));
       console.log(id, step, title, 'imgs', imgs.length);
     }
   }

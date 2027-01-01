@@ -10,7 +10,7 @@
 4. 每章小测固定 5 道。若要增加题量，需要同步修改 `data.js` 中的 `COURSE.meta`、首页 `app.js` 的计数与解锁文案、`index.html` 的描述、`EXAM.subtitle` 以及 `tests/complete_all.js` 的断言。
 5. 通关类内容沿用现有的 4 步结构。可用块类型有 `lead`、`p`、`outcomes`、`terms`、`compare`、`list`、`callout`、`heading` 和 `figure`。`heading` 用来切分长内容，同一层有两个以上标题时会自动生成本步目录。
 6. 结课重点页由 `data.js` 的 `SUMMARY` 驱动。调整课程总结的层级时，同步修改对应章节的 `exam` 文本，并保持 `SUMMARY` 与 `tests/complete_all.js` 的章节数断言一致。
-7. 章节讲解用 `figure` 块插入图片，图片放在 `assets/img/`，并写清 `caption` 和 `alt`。图示内容以课件为准，配色沿用主蓝和浅蓝；新增图片后要跑一遍 `node tests/crawl.js`，确认图片能加载。
+7. 章节讲解用 `figure` 块插入图片，图片以无损 WebP 保存在 `assets/img/`，并写清 `caption` 和 `alt`。新增或替换图片后，要把像素尺寸写进 `data.js` 的 `IMAGE_SIZES`，页面会据此输出 `width` 和 `height`。章节讲解图固定使用 `loading="eager"` 和 `fetchpriority="high"`，不要改成懒加载；图鉴缩略图保留懒加载。图示内容以课件为准，配色沿用主蓝和浅蓝；新增图片后要跑一遍 `node tests/crawl.js`，确认图片能加载、宽高属性和加载方式正确。
 8. 考研真题按章数据放在 `papers.js`。每道单选题记录 `year`、`no`、`chapters`、`level`、`topic`、`q`、`options`、`answer`、`explain`；综合题记录 `q` 和 `approach`。`level` 用 `master`、`familiar`、`know` 或 `extra`。题号和答案尽量对照原卷与公开答案卷整理；口径有差异时写进 `note`，不要只改答案。
 
 ## 样式与脚本
