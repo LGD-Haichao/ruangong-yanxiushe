@@ -708,7 +708,7 @@
     const level = LEVEL_META[q.level] || LEVEL_META.know;
     const open = paperOpen.has(q.id);
     const options = q.type === 'single' && q.options
-      ? `<div class="paper-options">${q.options.map((o, i) => `<div class="paper-option ${i === q.answer ? 'right' : ''}">
+      ? `<div class="paper-options">${q.options.map((o, i) => `<div class="paper-option${open && i === q.answer ? ' right' : ''}">
           <span class="paper-letter">${String.fromCharCode(65 + i)}</span><span>${esc(o)}</span>
         </div>`).join('')}</div>`
       : '';
@@ -716,8 +716,8 @@
     const note = q.note ? `<p class="paper-note">${esc(q.note)}</p>` : '';
     const chapterLabels = q.chapters.map((id) => moduleById(id)?.chapter || id).join(' / ');
     const answerText = q.type === 'single'
-      ? `<p class="paper-answer-line"><strong>答案：</strong>${String.fromCharCode(65 + q.answer)}．${esc(q.options[q.answer])}</p><p class="paper-explain">${esc(q.explain)}</p>`
-      : `<p class="paper-answer-line"><strong>解题要点</strong></p><ol class="paper-approach">${q.approach.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
+      ? `<p class="paper-answer-line"><strong>答案：</strong>${String.fromCharCode(65 + q.answer)}．${esc(q.options[q.answer])}</p><p class="paper-explain">${esc(q.explain)}</p>${note}`
+      : `<p class="paper-answer-line"><strong>解题要点</strong></p><ol class="paper-approach">${q.approach.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>${note}`;
     const typeLabel = q.type === 'single' ? '单项选择题' : '综合应用题';
     const noLabel = q.type === 'single' ? `第 ${q.no} 题` : q.no;
     return `<article class="paper-card ${q.type} ${open ? 'open' : ''}" id="paper-${esc(q.id)}" data-paper-id="${esc(q.id)}">
@@ -732,7 +732,6 @@
       <p class="paper-q">${esc(q.q)}</p>
       ${code}
       ${options}
-      ${note}
       <div class="paper-actions-row">
         <button class="paper-toggle" type="button" data-action="toggle-paper" data-paper-toggle="${esc(q.id)}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="paper-answer-${esc(q.id)}">${open ? '收起答案' : '显示答案与解析'}</button>
         <span class="paper-points">${q.type === 'single' ? '单选 · 2 分口径' : '综合 · 分析设计'}</span>
@@ -1192,6 +1191,10 @@
       if (!card) return;
       const isOpen = card.classList.toggle('open');
       if (isOpen) paperOpen.add(id); else paperOpen.delete(id);
+      const paper = PAPER_ITEMS.find((item) => item.id === id);
+      card.querySelectorAll('.paper-option').forEach((option, index) => {
+        option.classList.toggle('right', isOpen && paper && paper.type === 'single' && index === paper.answer);
+      });
       target.textContent = isOpen ? '收起答案' : '显示答案与解析';
       target.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       const answer = $('.paper-answer', card);
